@@ -1,0 +1,164 @@
+from sqlalchemy import Column, Integer, String, DateTime, func, Boolean, ForeignKey as FK, Date, Time
+from sqlalchemy.orm import relationship
+from datetime import datetime
+from sqlalchemy.ext.declarative import declarative_base
+
+Base = declarative_base()
+
+class usuarios(Base):
+    __tablename__ = 'usuarios'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    username = Column(String(50), unique=True, nullable=False)
+    password = Column(String(255), nullable=False)
+    mail = Column(String(100), unique=True, nullable=False)
+    url_imagen = Column(String(255), nullable=True)
+    privacy = Column(String(20), nullable=False)
+    fecha_creacion = Column(String(50), nullable=False)
+
+class sesiones(Base):
+    __tablename__ = 'sesiones'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    token = Column(String(255), unique=True, nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    fecha_expiracion = Column(DateTime(timezone=True), nullable=False)
+
+class usuarios_habitos(Base):
+    __tablename__ = 'usuarios_habitos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    habito = Column(String(100), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    personalizado = Column(Boolean, nullable=False, default=False)
+    recordatorio = Column(Boolean, nullable=False, default=True)
+    dias_completados = Column(Integer, nullable=False, default=0)
+    completado_hoy = Column(Boolean, nullable=False, default=False)
+    
+    registros = relationship("registros_habitos", back_populates="usuario_habito")
+
+class registros_habitos(Base):
+    __tablename__ = 'registros_habitos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario_habito = Column(Integer, FK("usuarios_habitos.id"), nullable=False)
+    
+    semana_inicio = Column(Date, nullable=False, server_default=func.current_date())
+    frecuencia_semanal = Column(Integer, nullable=False, default=0)
+    veces_completado = Column(Integer, nullable=False, default=0)
+    completado = Column(Boolean, nullable=False, default=False)
+    
+    hora_inicio = Column(Time, nullable=True) # hora en que se realiza el hábito
+    duracion_habito = Column(Integer, nullable=True)  # es la duración en minutos
+    
+    usuario_habito = relationship("usuarios_habitos", back_populates="registros")
+
+class publicaciones(Base):
+    __tablename__ = 'publicaciones'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    contenido = Column(String(500), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    url_imagen = Column(String(255), nullable=True)
+    me_gusta = Column(Integer, nullable=False, default=0)
+    comentarios = Column(Integer, nullable=False, default=0)
+
+class me_gusta_publicaciones(Base):
+    __tablename__ = 'me_gusta_publicaciones'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_publicacion = Column(Integer, FK("publicaciones.id"), nullable=False)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+class comentarios(Base):
+    __tablename__ = 'comentarios'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_publicacion = Column(Integer, FK("publicaciones.id"), nullable=False)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    contenido = Column(String(300), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+class seguidores(Base):
+    __tablename__ = 'seguidores'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    id_seguidor = Column(Integer, FK("usuarios.id"), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+class grupos(Base):
+    __tablename__ = 'grupos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    nombre = Column(String(100), unique=True, nullable=False)
+    descripcion = Column(String(300), nullable=True)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    privacy = Column(Boolean, nullable=False, default=True)  # True = privado, False = público
+    imagen_url = Column(String(255), nullable=True)
+
+class usuarios_grupos(Base):
+    __tablename__ = 'usuarios_grupos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    id_grupo = Column(Integer, FK("grupos.id"), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False) # fecha de unión al grupo
+    rol = Column(String(50), nullable=False, default='miembro')  # rol predeterminado
+    
+class habitos_grupos(Base):
+    __tablename__ = 'habitos_grupos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_grupo = Column(Integer, FK("grupos.id"), nullable=False)
+    habito = Column(String(100), nullable=False)
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+class habitos_usuarios_grupos(Base):
+    __tablename__ = 'habitos_usuarios_grupos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    id_habito_grupo = Column(Integer, FK("habitos_grupos.id"), nullable=False) #id del hábito del grupo
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False) # fecha en la que se añade el hábito al usuario
+    dias_completados = Column(Integer, nullable=False, default=0)
+    completado_hoy = Column(Boolean, nullable=False, default=False)
+    
+    registros = relationship("registros_habitos_grupos", back_populates="habito_usuario_grupo")
+
+class registros_habitos_grupos(Base):
+    __tablename__ = 'registros_habitos_grupos'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_habito_usuario_grupo = Column(Integer, FK("habitos_usuarios_grupos.id"), nullable=False)
+    
+    semana_inicio = Column(Date, nullable=False, server_default=func.current_date())
+    frecuencia_semanal = Column(Integer, nullable=False, default=0)
+    veces_completado = Column(Integer, nullable=False, default=0)
+    completado = Column(Boolean, nullable=False, default=False)
+    
+    hora_inicio = Column(Time, nullable=True) # hora en que se realiza el hábito
+    duracion_habito = Column(Integer, nullable=True)  # es la duración en minutos
+    
+    habito_usuario_grupo = relationship("habitos_usuarios_grupos", back_populates="registros")
+
+class insignias(Base):
+    __tablename__ = 'insignias'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    num_dias = Column(Integer, nullable=False) # número de días para obtener la insignia
+    imagen_url = Column(String(255), nullable=True)
+
+class usuarios_insignias(Base):
+    __tablename__ = 'usuarios_insignias'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    id_insignia = Column(Integer, FK("insignias.id"), nullable=False)
+    fecha_obtencion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+# POSIBLES TABLAS FUTURAS

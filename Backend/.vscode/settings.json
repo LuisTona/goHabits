@@ -1,0 +1,16 @@
+{
+     "workbench.colorCustomizations": {
+
+        "activityBar.background": "#3d0e61",
+        "tab.inactiveBackground": "#3d0e61",
+        "statusBar.background": "#3d0e61",
+        "breadcrumb.background": "#3d0e61",
+        "editorGroupHeader.tabsBackground": "#3d0e61",
+
+        "activityBar.activeBackground": "#57148a",
+        "tab.activeBackground": "#57148a",
+
+        "minimap.background": "#160522",
+        "sideBar.background": "#160522"
+  }
+}
