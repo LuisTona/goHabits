@@ -1,0 +1,27 @@
+<main>
+    <div class="homeFormContainer">
+        <form (ngSubmit)="register()" #formUsuario="ngForm">
+            <div class="inputContent">
+                <input type="text" id="mail" name="mail" placeholder="" ngModel required>
+                <label for="mail">Correo electronico</label>
+            </div>
+            <div class="inputContent">
+                <input type="text" id="username" name="username" placeholder="" ngModel required>
+                <label for="username">Nombre de usuario:</label>
+            </div>
+            <div class="inputContent">
+                <input type="text" id="username" name="username" placeholder="" ngModel required>
+                <label for="username">Nombre de usuario:</label>
+            </div>
+            <div class="inputContent">
+                <input type="password" id="password" name="password" placeholder="" ngModel required>
+                <label for="password">Contraseñas:</label>
+            </div>
+            <button type="submit" [disabled]="!formUsuario.form.valid">Login</button>
+        </form>
+        <p>¿Estas registrado? <a routerLink="/login">Accede</a></p>
+    </div>
+    <footer>
+        © 2025 GoHabits
+    </footer>
+</main>

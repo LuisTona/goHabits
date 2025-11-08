@@ -1,0 +1,93 @@
+main{
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr 50px;
+}
+.homeFormContainer{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+form{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    border: solid 1px rgb(74, 74, 74);
+    padding: 40px;
+    font-weight: bold;
+    width: 400px;
+}
+img{
+    width: 150px;
+    margin-bottom: 20px;
+}
+.inputContent{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 250px;
+}
+.inputContent input{
+    width: calc(100% - 10px);
+    padding: 5px 10px;
+}
+.inputContent label{
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    color: #888;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    padding: 0px 5px;
+}
+.inputContent input:focus + label,
+.inputContent input:not(:placeholder-shown) + label{
+    top: -15px;
+    left: 0px;
+    font-size: 12px;
+    color: #19d2c0;
+} 
+input:focus{
+    transition: all 0.4s ease-in-out;
+    outline: none;
+    border: solid 1px rgb(12, 173, 157);
+}
+input:not(:placeholder-shown){
+    border: solid 1px rgb(12, 173, 157);
+}
+button{
+    width: 200px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    background-color: #1976d2;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    align-self: center;
+}
+button:disabled{
+    background-color: grey;
+    cursor: not-allowed;
+}
+p{
+    text-align: center;
+    border: solid 1px rgb(74, 74, 74);
+    padding: 40px;
+    font-weight: bold;
+    width: 400px; 
+    font-size: 14px;
+    margin: 5px 0px;
+}
+footer{
+    background-color: #1976d2;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
