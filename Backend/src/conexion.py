@@ -1,15 +1,16 @@
 import psycopg2
+from src.utils.settings import Settings
+settings = Settings()
 
 def obtener_conexion():
     try:
         conexion = psycopg2.connect(
-            dbname="gohabits_db",
-            user="gohabits_user",
-            password="project-angular",
-            host="192.168.56.240",
-            port="5432"
+            dbname= settings.db_name,
+            user= settings.db_user,
+            password= settings.db_password,
+            host= settings.db_host,
+            port= settings.db_port
         )
-        print("Conexión exitosa a la base de datos.")
         return conexion
     except psycopg2.Error as e:
         print(f"Error al conectar a la base de datos: {e}")

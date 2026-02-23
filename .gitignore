@@ -1,0 +1,37 @@
+# =====================================
+# FRONTEND (Angular)
+# =====================================
+Frontend/node_modules/
+Frontend/dist/
+Frontend/.angular/
+Frontend/.vscode/
+Frontend/tmp/
+Frontend/out-tsc/
+Frontend/bazel-out/
+
+# =====================================
+# BACKEND (Python)
+# =====================================
+Backend/.env
+Backend/.venv/
+Backend/venv/
+Backend/**/__pycache__/
+Backend/**/*.pyc
+Backend/**/*.pyo
+Backend/**/*.pyd
+Backend/.pytest_cache/
+Backend/.mypy_cache/
+Backend/.ruff_cache/
+Backend/*.sqlite3
+Backend/*.db
+
+# =====================================
+# GENERAL
+# =====================================
+**/__pycache__/
+**/*.pyc
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
