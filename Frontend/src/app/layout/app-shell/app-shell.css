@@ -1,0 +1,14 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+}
+.content {
+  padding: var(--s6);
+}
+.content-inner {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}

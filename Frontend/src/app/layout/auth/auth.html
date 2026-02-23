@@ -1,0 +1,51 @@
+<main>
+    <div class="homeFormContainer">
+        <img class="logo" src="logoBlancoPequeño.png" alt="GoHabits Logo">
+        @if(location === 'login') {
+            <form (ngSubmit)="login()" #formUsuario="ngForm">
+                <div class="inputContent">
+                    <input type="text" id="username" name="username" placeholder="" [(ngModel)]="logUser.username" required>
+                    <label for="username">Nombre de usuario:</label>
+                </div>
+                <div class="inputContent">
+                    <input type="password" id="password" name="password" placeholder="" [(ngModel)]="logUser.password" required>
+                    <label for="password">Contraseñas:</label>
+                </div>
+                @if(errorLogin){
+                    <div class="error-message">{{ errorLogin }}</div>
+                }
+                <button type="submit" [disabled]="!formUsuario.form.valid">Login</button>
+                <p>¿Aun no estas registrado? <a data-location="registro" (click)="setLocation($event)">Registrate</a></p>
+            </form>
+        }@else if (location === 'registro') {
+            <form (ngSubmit)="register()" #formUsuario="ngForm">
+                <div class="inputContent">
+                    <input type="text" id="mail" name="mail" placeholder="" [(ngModel)]="registerUser.email" required>
+                    <label for="mail">Correo electronico</label>
+                </div>
+                <div class="inputContent">
+                    <input type="text" id="username" name="username" placeholder="" [(ngModel)]="registerUser.username" required>
+                    <label for="username">Nombre de usuario:</label>
+                </div>
+                <div class="inputContent">
+                    <input type="password" id="password" name="password" placeholder="" [(ngModel)]="registerUser.password" required>
+                    <label for="password">Contraseñas:</label>
+                </div>
+                <div class="inputContent">
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="" [(ngModel)]="confirmPassword" required>
+                    <label for="confirmPassword">Confirmar Contraseña:</label>
+                </div>
+                <button type="submit" [disabled]="!formUsuario.form.valid">Registrarme</button>
+                @if(errorMessage) {
+                    <div class="error-message">{{ errorMessage }}</div>
+                }@else if (okMessage) {
+                    <div class="success-message">{{ okMessage }}</div>
+                }
+                <p>¿Estas registrado? <a data-location="login" (click)="setLocation($event)">Accede</a></p>
+            </form>
+        }
+    </div>
+    <footer>
+        © 2025 GoHabits
+    </footer>
+</main>

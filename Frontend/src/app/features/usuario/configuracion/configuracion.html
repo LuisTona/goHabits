@@ -1,0 +1,45 @@
+<div class="container">
+    <div class="perfil-layout">
+        <perfil-layout></perfil-layout>
+    </div>
+    
+    <div class="info">
+        <div class="headerUserInfo">
+            <h2>Datos de usuario</h2>
+        </div>
+        <form [formGroup]="form" class="user-info">
+            <div class="inputConfig">
+                <input type="text" formControlName="nombre">
+                <span (click)="toggleEdit('nombre')">{{isEditing('nombre') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="text" formControlName="apellido">
+                <span (click)="toggleEdit('apellido')">{{isEditing('apellido') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="text" formControlName="nacimiento">
+                <span (click)="toggleEdit('nacimiento')">{{isEditing('nacimiento') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="text" formControlName="correo">
+                <span (click)="toggleEdit('correo')">{{isEditing('correo') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="password" formControlName="contraseña">
+                <span (click)="toggleEdit('contraseña')">{{isEditing('contraseña') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="text" formControlName="telefono">
+                <span (click)="toggleEdit('telefono')">{{isEditing('telefono') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="inputConfig">
+                <input type="text" formControlName="direccion">
+                <span (click)="toggleEdit('direccion')">{{isEditing('direccion') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
+            <div class="opciones">
+                <button class="btn-primary btn" (click)="saveChanges()" [disabled]="!hasAnyChanges()">Guardar Cambios</button>
+                <button class="btn-primary btn" (click)="cancelAll()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>

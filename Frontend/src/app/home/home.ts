@@ -1,16 +1,12 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from "@angular/router";
+import { Publicaciones } from '../features/publicaciones/publicaciones';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, RouterLink],
+  imports: [ Publicaciones],
   templateUrl: './home.html',
-  styleUrls: ['./home.css', '../global/formLanding.css'],
+  styleUrl: './home.css',
 })
-
 export class Home {
-  login() {
-    console.log('Home component loaded');
-  }
+
 }

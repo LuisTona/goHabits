@@ -1,0 +1,89 @@
+.option-selection{
+    margin-bottom: var(--s-2);
+    padding: var(--s-2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    gap: var(--s-3);
+}
+
+.btn{
+    
+    color: var(--text);
+    font-size: var(--fs-md);
+    padding: var(--s-2) var(--s-4);
+    border-radius: var(--rm-md);
+}
+
+.cajaListaHabitos{
+    width: 100%;
+    max-height: 300px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+    border: 1px solid var(--muted);
+    border-radius: var(--rm-md);
+    padding: var(--s-3);
+    scroll-behavior: smooth;
+}
+
+.seleccionListaHabitos{
+    width: 100%;
+    height: 40px;
+    border-radius: var(--rm-sm);
+    border: 1px solid var(--muted);
+    font-size: var(--fs-md);
+    padding: var(--s-2);
+    color: var(--text);
+}
+
+.seleccionListaHabitos:hover{
+    background-color: var(--surface-3);
+    cursor: pointer;
+}
+.seleccionHabito{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+}
+form{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+}
+
+input, select{
+    width: 100%;
+    max-width: 300px;
+    height: 40px;
+    font-size: var(--fs-md);
+    padding-left: var(--s-2);
+    color: var(--text);
+}
+
+input::placeholder{
+    color: var(--muted);
+    font-style: italic;
+}
+
+.checkBox{
+    width: 60%;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text);
+}
+#notificacion{
+    width:20px;
+    height:20px;
+    cursor:pointer;
+}

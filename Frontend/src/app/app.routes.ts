@@ -1,11 +1,28 @@
 import { Routes } from '@angular/router';
 import { Home } from './home/home';
-import { Registro } from './registro/registro';
-import { Login } from './login/login';
+import { Auth } from './layout/auth/auth';
+import { AppShell } from './layout/app-shell/app-shell';
+import { Perfil } from './features/usuario/perfil/perfil';
+import { Progreso } from './features/usuario/progreso/progreso';
+import { Configuracion } from './features/usuario/configuracion/configuracion';
+import { authGuard } from './services/auth.guard';
+import { guestGuard } from './services/auth.guest.guard';
 
+// Rutas de la aplicacion
 export const routes: Routes = [
-  {path: '', redirectTo: 'home', pathMatch: 'full'}, 
-  {path: 'home', component: Home},
-  {path: 'login', component: Login},
-  {path: 'registro', component: Registro}
+  {path: '', redirectTo: 'auth', pathMatch: 'full'}, 
+
+  {path: 'auth', component: Auth, canActivate: [guestGuard]},
+  
+  {
+    path: '',
+    component: AppShell,
+    canActivate: [authGuard],
+    children: [
+      {path: 'home', component: Home},
+      {path: 'perfil', component: Perfil},
+      {path: 'progreso', component: Progreso},
+      {path: 'configuracion', component: Configuracion},
+    ]
+  },
 ];

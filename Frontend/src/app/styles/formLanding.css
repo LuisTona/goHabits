@@ -9,7 +9,7 @@ main{
     flex-direction: column;
     justify-content: center;
     align-items: center;
-}
+} 
 form{
     display: flex;
     flex-direction: column;
@@ -20,7 +20,7 @@ form{
     font-weight: bold;
     width: 400px;
 }
-img{
+.logo{
     width: 150px;
     margin-bottom: 20px;
 }

@@ -1,0 +1,102 @@
+main{
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr 50px;
+}
+.homeFormContainer{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+form{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    border: solid 1px rgb(74, 74, 74);
+    padding: 40px;
+    font-weight: bold;
+    width: 400px;
+}
+img{
+    width: 150px;
+    margin-bottom: 20px;
+}
+.inputContent{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 250px;
+}
+.inputContent input{
+    width: calc(100% - 10px);
+    padding: 5px 10px;
+}
+.inputContent label{
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    color: #888;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    padding: 0px 5px;
+}
+.inputContent input:focus + label,
+.inputContent input:not(:placeholder-shown) + label{
+    top: -15px;
+    left: 0px;
+    font-size: 12px;
+    color: var(--accent);
+} 
+input:focus{
+    transition: all 0.4s ease-in-out;
+    outline: none;
+    border: solid 1px var(--accent);
+}
+input:not(:placeholder-shown){
+    border: solid 1px var(--accent);
+}
+button{
+    width: 200px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--text);
+    background-color: var(--secondary);
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    align-self: center;
+}
+button:disabled{
+    background-color: var(--muted);
+    cursor: not-allowed;
+}
+button:hover:not(:disabled){
+    background-color: var(--primary);
+}
+p{
+    text-align: center;
+    font-weight: bold;
+    width: 400px; 
+    font-size: var(--fs-md);
+    margin: 20px 0px 0px 0px;
+}
+footer{
+    background-color: #1976d2;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+a{
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: underline;
+}
+a:hover{
+    color: var(--secondary);
+}

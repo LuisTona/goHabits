@@ -1,0 +1,77 @@
+<div class="overlay" (click)="cerrarModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+            <h2>Añadir nuevo hábito</h2>
+            <button class="icon-btn" (click)="cerrarModal()">✕</button>
+        </div>
+        <div class="modal__body">
+            
+            @if(habito.nombre === '' && selectedOption === '') {
+                <div class="option-selection">
+                    <button class="btn btn-primary" data-opcion="seleccionarHabito" (click)="opcion($event)">Selecciona un hábito</button>
+                    <button class="btn btn-primary" data-opcion="crearHabitoPropio" (click)="opcion($event)">Crear uno propio</button>
+                </div>
+            }
+
+            @if(selectedOption === 'seleccionarHabito' && habito.nombre === '') {
+                <div class="habit-selection">
+                    <div class="back-button" (click)="volverASeleccionar()">← Volver</div>
+                    <div class="cajaListaHabitos">
+                        @for(habito of habitosPredefinidos; track habito.id) {
+                            <div class="seleccionListaHabitos" (click)="habitoSeleccionado($event)">{{habito.nombre}}</div>
+                        }
+                    </div>
+                </div>
+            }@else if (selectedOption === 'crearHabitoPropio') {
+                <div class="back-button" (click)="volverASeleccionar()">← Volver</div>
+                <div class="seleccionHabito">
+                    <label for="habit-name">Nombre del Hábito:</label>
+                    <input type="text" id="habit-name" name="habit-name" placeholder="Correr" [(ngModel)]="habito.nombre" (ngModelChange)="onChange()" required >
+                </div>
+            }
+
+            @if(habito.nombre !== '') {
+                @if(selectedOption === 'seleccionarHabito') {
+                    <div class="back-button" (click)="volverASeleccionar()">← Volver</div>
+                }
+
+                <form class="formularioAñadirHabito" (ngSubmit)="guardarCambios()" #formSeleccionHabito="ngForm">
+                    
+                    <label for="habit-frequency">Frecuencia:</label>
+                    <select id="habit-frequency" name="habit-frequency" [(ngModel)]="habito.frecuencia" required >
+                        <option value="diario" selected>Diario</option>
+                        <option value="semanal">Semanal</option>
+                        <option value="mensual">Mensual</option>
+                    </select>
+                    
+                    @if( habito.frecuencia === 'semanal' || habito.frecuencia === 'mensual') {
+                        <label for="habit-goal">Numero de veces:</label>
+                        <input type="text" id="habit-goal" name="habit-goal" placeholder="4" [(ngModel)]="habito.goal" (ngModelChange)="comprobacion()" required>
+                        @if(errorGoal) {
+                            <div class="error-message">El número de veces no puede ser mayor que 7.</div>
+                        }
+                        @if(errorGoalLetras) {
+                            <div class="error-message">El número de veces debe ser un número válido.</div>
+                        }
+                    }
+    
+                    <label for="habit-time">Tiempo que quieres hacer el habito (minutos):</label>
+                    <input type="text" id="habit-time" name="habit-time" placeholder="4" [(ngModel)]="habito.tiempo" (ngModelChange)="comprobacion()" required>
+                    
+                    @if(errorTiempo) {
+                        <div class="error-message">El tiempo debe ser mayor de 10 minutos.</div>
+                    }
+                    
+                    @if(errorTiempoLetras) {
+                        <div class="error-message">El tiempo debe ser un número válido.</div>
+                    }
+                    <div class="checkBox">
+                        <label for="notificacion">Notificaciones:</label>
+                        <input type="checkbox" id="notificacion" name="notificacion" [(ngModel)]="habito.notificaciones">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Añadir Hábito</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

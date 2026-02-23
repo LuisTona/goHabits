@@ -1,0 +1,45 @@
+.info{
+    min-width: 350px;
+}
+.headerUserInfo{
+    width: 100%;
+    min-width: 400px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s-4);
+}
+.user-info{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    & input{
+        border: none;
+        padding-left: var(--s-3);
+        color: var(--muted);
+        background-color: var(--surface-3);
+    }
+}
+.inputConfig{
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--s-3);
+    & span{
+        max-width: 20px;
+        color: var(--primary);
+        cursor: pointer;
+        user-select: none;
+    }
+}
+.opciones{
+    margin-top: var(--s-4);
+    display: flex;
+    gap: var(--s-4);
+}
+.btn{
+    padding: var(--s-2) var(--s-4);
+    border-radius:var(--rm-md) !important;
+}
