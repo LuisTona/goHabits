@@ -1,5 +1,5 @@
 import psycopg2
-from src.utils.settings import Settings
+from app.core.settings import Settings
 settings = Settings()
 
 def obtener_conexion():
@@ -12,6 +12,6 @@ def obtener_conexion():
             port= settings.db_port
         )
         return conexion
-    except psycopg2.Error as e:
-        print(f"Error al conectar a la base de datos: {e}")
+    except psycopg2.Error:
+        print(f"Error al conectar a la base de datos")
         return None

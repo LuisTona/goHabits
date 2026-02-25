@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 import psycopg2
-from src.conexion import obtener_conexion
-from src.auth.auth import get_current_user
+from app.core.conexion import obtener_conexion
+from app.auth.security import get_current_user
 
 router = APIRouter(
     prefix="/habitosUsuarios",

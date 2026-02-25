@@ -1,11 +1,11 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.auth.refresh import router as refresh
-from src.auth.login import router as login
-from src.auth.registro import router as register
-from src.habitosPredefinidos import router as habitosPredefinidos
-from src.habitosUsuarios import router as habitosUsuarios
+# from app.auth.refresh import router as refresh
+# from app.auth.login import router as login
+# from app.auth.registro import router as register
+from app.usuarios.router import router as usuarios
+from app.auth.router import router as auth_router
 
 app = FastAPI()
 
@@ -20,11 +20,13 @@ app.add_middleware(
     allow_headers=["*"],
 )    
 
-app.include_router(login)
-app.include_router(register)
-app.include_router(habitosPredefinidos)
-app.include_router(habitosUsuarios)
-app.include_router(refresh)
+# app.include_router(login)
+# app.include_router(register)
+# app.include_router(refresh)
+# app.include_router(habitosPredefinidos)
+# app.include_router(habitosUsuarios)
+app.include_router(auth_router)
+app.include_router(usuarios)
 
 @app.get("/auth/refresh/debug")
 def debug_cookies(request: Request):

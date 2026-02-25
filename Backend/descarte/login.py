@@ -1,11 +1,10 @@
 from datetime import timedelta,datetime
-
 import secrets, hashlib
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 import bcrypt
-from src.auth.auth import create_access_token
-from src.conexion import obtener_conexion
+from app.auth.security import create_access_token
+from app.core.conexion import obtener_conexion
 
 router = APIRouter(
     prefix="/login",

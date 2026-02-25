@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 import psycopg2
-from src.conexion import obtener_conexion
+from app.core.conexion import obtener_conexion
 
 router = APIRouter(
     prefix="/habitosPredefinidos",
