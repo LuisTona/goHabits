@@ -39,12 +39,12 @@ export class AddHabit {
 
   // Funcion para cerrar la ventana modal del habito que estamos creando
   cerrarModal() {
-    // if (this.cambiosGuardados) {
-    //   const confirmacion = confirm("Tienes cambios sin guardar. ¿Estás seguro de que quieres cerrar?");
-    //   if (confirmacion) {
+    if (this.cambiosGuardados) {
+      const confirmacion = confirm("Tienes cambios sin guardar. ¿Estás seguro de que quieres cerrar?");
+      if (confirmacion) {
         this.cerrar.emit();
-    //   }
-    // }
+      }
+    }
   }
 
   selectedOption: string = '';
@@ -98,6 +98,7 @@ export class AddHabit {
         next: (res) => {
           this.resetData();
           this.cambiosGuardados = false;
+          this.cerrar.emit();
         },
         error: (err) => {
           console.error('Error al crear hábito:', err);
