@@ -21,6 +21,7 @@
                             <div class="seleccionListaHabitos" (click)="habitoSeleccionado($event)">{{habito.nombre}}</div>
                         }
                     </div>
+                   
                 </div>
             }@else if (selectedOption === 'crearHabitoPropio') {
                 <div class="back-button" (click)="volverASeleccionar()">← Volver</div>
@@ -36,7 +37,12 @@
                 }
 
                 <form class="formularioAñadirHabito" (ngSubmit)="guardarCambios()" #formSeleccionHabito="ngForm">
-                    
+                     @if(selectedOption === 'seleccionarHabito') {
+                        <div class="seleccionHabito">
+                            <label for="habit-name">Nombre del Hábito:</label>
+                            <input type="text" id="habit-name" name="habit-name" placeholder="Correr" [(ngModel)]="habito.nombre" (ngModelChange)="onChange()" required [disabled]="true">
+                        </div>
+                    }
                     <label for="habit-frequency">Frecuencia:</label>
                     <select id="habit-frequency" name="habit-frequency" [(ngModel)]="habito.frecuencia" required >
                         <option value="diario" selected>Diario</option>
@@ -46,7 +52,7 @@
                     
                     @if( habito.frecuencia === 'semanal' || habito.frecuencia === 'mensual') {
                         <label for="habit-goal">Numero de veces:</label>
-                        <input type="text" id="habit-goal" name="habit-goal" placeholder="4" [(ngModel)]="habito.goal" (ngModelChange)="comprobacion()" required>
+                        <input type="text" id="habit-goal" name="habit-goal" placeholder="4" [(ngModel)]="habito.goal" required>
                         @if(errorGoal) {
                             <div class="error-message">El número de veces no puede ser mayor que 7.</div>
                         }
@@ -56,7 +62,7 @@
                     }
     
                     <label for="habit-time">Tiempo que quieres hacer el habito (minutos):</label>
-                    <input type="text" id="habit-time" name="habit-time" placeholder="4" [(ngModel)]="habito.tiempo" (ngModelChange)="comprobacion()" required>
+                    <input type="text" id="habit-time" name="habit-time" placeholder="4" [(ngModel)]="habito.tiempo" required>
                     
                     @if(errorTiempo) {
                         <div class="error-message">El tiempo debe ser mayor de 10 minutos.</div>

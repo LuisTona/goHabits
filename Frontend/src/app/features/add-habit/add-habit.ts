@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {CanDeactivateFn} from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-
+import { AuthService } from '../../services/auth.service';
 
 export interface CanLeave{
   cambiosGuardados: boolean;
@@ -26,8 +26,8 @@ export const cambioNoGuardado: CanDeactivateFn<CanLeave> = (component: CanLeave)
 
 export class AddHabit {
 
-  constructor(private http: HttpClient, private router: Router) {}
-  private readonly apiUrl = "http://localhost:8000";
+  constructor(private http: HttpClient, private router: Router, private authService: AuthService) {}
+  private readonly apiUrl = "http://localhost:8000/usuarios";
   // @HostListener('window:beforeunload', ['$event'])
   // unloadNotification($event: any) {
   //   if (this.cambiosGuardados) {
@@ -54,7 +54,7 @@ export class AddHabit {
     userId: 3,
     nombre: '',
     frecuencia: '',
-    goal:'',
+    goal: '',
     tiempo:'',
     notificaciones: false,
     personalizado: false
@@ -89,8 +89,12 @@ export class AddHabit {
   // Lógica para guardar los cambios del hábito
   guardarCambios() {
     this.comprobacion();
+    console.log(!this.errorGoal, !this.errorTiempo, !this.errorGoalLetras, !this.errorTiempoLetras);
     if(!this.errorGoal && !this.errorTiempo && !this.errorGoalLetras && !this.errorTiempoLetras) {
-      this.http.post<any>(`${this.apiUrl}/habitosUsuarios/crearHabito`, this.habito, { headers: { Authorization: `Bearer ${sessionStorage.getItem('token')}` } }).subscribe({
+      
+      const token = this.authService.getToken();
+      
+      this.http.post<any>(`${this.apiUrl}/crearHabito`, this.habito, { headers: { Authorization: `Bearer ${token}` } }).subscribe({
         next: (res) => {
           this.resetData();
           this.cambiosGuardados = false;
@@ -109,7 +113,7 @@ export class AddHabit {
       userId: 3,
       nombre: '',
       frecuencia: '',
-      goal:'',
+      goal: '',
       tiempo:'',
       notificaciones: false,
       personalizado: this.habito.personalizado
@@ -138,7 +142,9 @@ export class AddHabit {
 
   // Funcion que comprueba y valida errores de los datos introducidos por el usuario
   comprobacion() {
-
+    if(this.habito.frecuencia === 'diario'){
+      this.habito.goal = '1';
+    }
     if(isNaN(Number(this.habito.goal)) || this.habito.goal.trim() === '') {
       this.errorGoalLetras = true;
       this.errorGoal = false;

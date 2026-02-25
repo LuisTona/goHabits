@@ -6,7 +6,7 @@ import { catchError, Observable, tap, of, map } from "rxjs";
 export class AuthService {
     private access_token: string | null = null;
     private initialized = false;
-    private readonly apiUrl = "http://localhost:8000";
+    private readonly apiUrl = "http://localhost:8000/auth";
 
     constructor(private http: HttpClient) {}
     
@@ -29,7 +29,7 @@ export class AuthService {
     
     // Funcion para refrescar el access_token y comprobar que el usuario esta loggeado o no lo esta
     refreshToken(): Observable<any> {
-        return this.http.post<any>(`${this.apiUrl}/auth/refresh`, {}, {withCredentials: true})
+        return this.http.post<any>(`${this.apiUrl}/refresh`, {}, {withCredentials: true})
             .pipe(
                 tap(response => {
                 this.setToken(response.access_token)
