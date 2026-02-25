@@ -1,0 +1,13 @@
+<div class="overlay" (click)="cerrarModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+            <h2>Buscar Usuario</h2>
+            <button class="icon-btn" (click)="cerrarModal()">✕</button>
+        </div>
+        <div class="modal__body">
+            <div class="buscarContainer">
+                <input type="text" placeholder="Buscar usuarios..." (input)="searchUser($event)"><span class="buscar-btn"><img src="./search.svg" alt=""></span>
+            </div>
+        </div>
+    </div>
+</div>

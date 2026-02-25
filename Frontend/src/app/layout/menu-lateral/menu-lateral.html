@@ -8,11 +8,11 @@
                 <img src="home.svg" alt="Home">
                 <span class="textoMenuLat"> Inicio </span>
             </a>
-            <a routerLink="/search">
+            <a (click)="abrirModal('buscar')">
                 <img src="search.svg" alt="Buscar">
                 <span class="textoMenuLat"> Buscar </span>
             </a>
-            <a (click)="abrirModal()">
+            <a (click)="abrirModal('crear')">
                 <img src="add.svg" alt="addHabit">
                 <span class="textoMenuLat"> Añadir habito </span>
             </a>
@@ -31,6 +31,9 @@
         </nav>
     </div>
     @if(mostrarModal) {
-      <app-add-habit (cerrar)="cerrarModal()"/>
+      <app-add-habit (cerrar)="cerrarModal('crear')"/>
+    }
+    @if(mostrarModalBuscar) {
+      <app-buscar-usuario (cerrar)="cerrarModal('buscar')"/>
     }
 </main>

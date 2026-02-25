@@ -1,0 +1,19 @@
+.buscarContainer{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.buscar-btn{
+    position: relative;
+    right: 40px;
+    top: 2px;
+    cursor: pointer;
+}
+.buscar-btn img{
+    width: 20px;
+    height: 20px;
+}
+.buscar-btn:hover img{
+    filter: brightness(0.8);
+}
