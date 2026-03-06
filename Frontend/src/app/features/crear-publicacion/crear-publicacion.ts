@@ -1,11 +1,11 @@
 import { Component, ElementRef, ViewChild } from "@angular/core";
 import { EventEmitter, Output } from "@angular/core";
 import { AfterViewChecked } from "@angular/core";
-// Futuro: implementar drag and drop para mover la imagen dentro del recuadro de previsualización
-// para elegir la parte de la imagen que se mostrará en la previsualización, 
-// ya que ahora mismo se muestra el centro de la imagen y no se puede cambiar eso
-// así que si el usuario sube una imagen que no es cuadrada, puede que la parte más importante de la imagen no se muestre en la previsualización, 
-// eso puede hacer que sea un problema para el usuario -->
+import { HttpClient } from "@angular/common/http";
+// Futuro: implementar un zoom en la imagen para que el usuario pueda ajustar mejor el encuadre, 
+// se puede hacer con un slider que ajuste el tamaño de la imagen dentro del marco de publicación, 
+// y se puede implementar con CSS utilizando transform: scale() para hacer zoom in y zoom out en la imagen, 
+// y ajustando el valor de scale según el valor del slider.
 import {CdkDrag} from "@angular/cdk/drag-drop";
 import { FormsModule } from "@angular/forms";
 @Component({
@@ -17,6 +17,7 @@ import { FormsModule } from "@angular/forms";
 
 export class CrearPublicacion {
 
+    constructor(private http: HttpClient) {}
     @Output() cerrar = new EventEmitter<void>();
     @ViewChild('previewImagen') previewImagen?: ElementRef;
 
@@ -130,14 +131,25 @@ export class CrearPublicacion {
     }
 
     publicar(){
-        const informacionPublicacion = {
-            imagen: this.imegenSeleccionada,
-            descripcion: this.descripcion,
-            ox: this.ox,
-            oy: this.oy
-        };
-        console.log(informacionPublicacion);
-        // Aquí se implementará la lógica para publicar la imagen con su descripción, 
-        // se enviará una petición al backend con la imagen y la descripción para que se guarde en la base de datos y se muestre en el feed de publicaciones
+        const formData = new FormData();
+
+        if(this.imegenSeleccionada) {
+            formData.append('imagen', this.imegenSeleccionada);
+        }
+        formData.append('descripcion', this.descripcion);
+        formData.append('ox', this.ox.toString());
+        formData.append('oy', this.oy.toString());
+
+        this.http.post("http://localhost:8000/usuarios/crearPublicacion", formData)
+        .subscribe({
+            next: (response) => {
+                console.log("Publicación creada con éxito:", response);
+                this.cerrarModal();
+            },
+            error: (error) => {
+                alert("Error al crear la publicación. Por favor, inténtalo de nuevo.");
+                console.error("Error al crear la publicación:", error);
+            }
+        });
     }
 }
