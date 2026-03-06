@@ -10,8 +10,12 @@ class usuarios(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     username = Column(String(50), unique=True, nullable=False)
+    surname = Column(String(50), nullable=True)
+    nacimiento = Column(Date, nullable=True)
     password = Column(String(255), nullable=False)
     mail = Column(String(100), unique=True, nullable=False)
+    telefono = Column(String(20), nullable=True)
+    direccion = Column(String(255), nullable=True)
     url_imagen = Column(String(255), nullable=True)
     privacy = Column(Boolean, nullable=False, default=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
