@@ -67,6 +67,8 @@ class publicaciones(Base):
     url_imagen = Column(String(255), nullable=True)
     me_gusta = Column(Integer, nullable=False, default=0)
     comentarios = Column(Integer, nullable=False, default=0)
+    ox = Column(Integer, nullable=False, default=0)  # número de las coordenadas ox en % de las publicaciones del usuario
+    oy = Column(Integer, nullable=False, default=0)  # numero de las coordenadas oy en % de las publicaciones del usuario
 
 class me_gusta_publicaciones(Base):
     __tablename__ = 'me_gusta_publicaciones'

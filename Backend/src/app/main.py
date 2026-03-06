@@ -20,11 +20,6 @@ app.add_middleware(
     allow_headers=["*"],
 )    
 
-# app.include_router(login)
-# app.include_router(register)
-# app.include_router(refresh)
-# app.include_router(habitosPredefinidos)
-# app.include_router(habitosUsuarios)
 app.include_router(auth_router)
 app.include_router(usuarios)
 

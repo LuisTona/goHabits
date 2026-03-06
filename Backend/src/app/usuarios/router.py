@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
-from app.usuarios.schemas import HabitoUsuario
-from app.usuarios.service import obtener_habitos_predefinidos, agregar_habito_usuario
+from app.usuarios.schemas import HabitoUsuario, Publicacion
+from app.usuarios.service import eliminar_imagen, obtener_habitos_predefinidos, agregar_habito_usuario, crear_publicacion, guardar_imagen
 
 router = APIRouter(
     prefix="/usuarios",
@@ -11,10 +11,32 @@ router = APIRouter(
 @router.get("/habitosPredefinidos")
 def get_habitos():
     habitos = obtener_habitos_predefinidos()
-    print("Hábito predefinido obtenido:", habitos)  # Agrega este print para verificar el resultado
     return {"habitos_predefinidos": habitos}
 
 @router.post("/crearHabito")
 def agregar_habito_usuario_servicio(habito: HabitoUsuario, userId: int = Depends(get_current_user)):
     agregar_habito_usuario(habito, userId)
     return {"mensaje": "Hábito agregado exitosamente"}
+
+@router.post("/crearPublicacion")
+def crear_publicacion_servicio(imagen: UploadFile = File(...), descripcion: str = Form(...), ox: int = Form(...), oy: int = Form(...), userId: int = Depends(get_current_user)):
+    try:
+        
+        publicacion = Publicacion(
+            url="",
+            descripcion=descripcion,
+            ox=ox,
+            oy=oy
+        )
+        
+        if imagen:
+            publicacion.url = guardar_imagen(imagen) 
+        
+        if not publicacion.url:
+            raise HTTPException(status_code=400, detail="Error al guardar la imagen")
+        else:
+            crear_publicacion(publicacion, userId)
+            return {"mensaje": "Publicación creada exitosamente"}
+    except Exception as e:
+        eliminar_imagen(publicacion.url)  # Elimina la imagen si ocurre un error al crear la publicación
+        raise HTTPException(status_code=400, detail="Error al crear la publicación")

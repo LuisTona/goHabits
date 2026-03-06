@@ -7,3 +7,9 @@ class HabitoUsuario(BaseModel):
     tiempo: int = Field(ge=0)  # duración en minutos
     notificaciones: bool
     personalizado: bool
+    
+class Publicacion(BaseModel):
+    url: str
+    descripcion: str
+    ox: int
+    oy: int
