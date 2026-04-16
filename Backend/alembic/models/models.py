@@ -36,14 +36,22 @@ class usuarios_habitos(Base):
     id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
     habito = Column(String(100), nullable=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
     personalizado = Column(Boolean, nullable=False, default=False)
     notificaciones = Column(Boolean, nullable=False, default=True)
+    
     dias_completados = Column(Integer, nullable=True, default=0)
     frecuencia = Column(String(50), nullable=False)
     objetivo = Column(Integer, nullable=False)
-    tiempo = Column(Integer, nullable=False)  # duración en minutos
-    completado_hoy = Column(Boolean, nullable=True, default=False)
     
+    tiempo = Column(Integer, nullable=False)  # duración en segundos
+    duracion_restante = Column(Integer, nullable=True)  # duración restante en segundos
+    
+    estado = Column(String(20), nullable=False, default='pendiente')  # pendiente, en progreso, completado
+    inicio_habito = Column(DateTime(timezone=True), nullable=True)  # fecha y hora de inicio del hábito
+    
+    ultima_fecha_completado = Column(DateTime(timezone=True), nullable=True)  # fecha y hora de la última vez que se completó el hábito
+
     registros = relationship("registros_habitos", back_populates="usuario_habito")
 
 class registros_habitos(Base):
@@ -55,9 +63,6 @@ class registros_habitos(Base):
     semana_inicio = Column(Date, nullable=False, server_default=func.current_date())
     veces_completado = Column(Integer, nullable=False, default=0)
     completado = Column(Boolean, nullable=False, default=False)
-    
-    hora_inicio = Column(Time, nullable=True) # hora en que se realiza el hábito
-    duracion_restante = Column(Integer, nullable=True)  # es la duración restante en minutos
     
     usuario_habito = relationship("usuarios_habitos", back_populates="registros")
 
