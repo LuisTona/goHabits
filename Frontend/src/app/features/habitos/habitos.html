@@ -1,0 +1,55 @@
+<div class="main">
+    <div class="mainContainer">
+        <h1>Tus hábitos</h1>
+        <nav>
+            <select name="select-Habitos" id="select-Habitos">
+                <option value="diario">Diario</option>
+                <option value="semanal">Semanal</option>
+                <option value="mensual">Mensual</option>
+            </select>
+            <select name="select-Habitos" id="select-Habitos">
+                <option value="all">Todos los hábitos</option>
+                <option value="completed">Hábitos completados</option>
+                <option value="in-progress">Hábitos en curso</option>
+                <option value="pending">Hábitos pendientes</option>
+            </select>
+        </nav>
+        @for(habito of listaHabitos; track habito.id){
+            <div class="habito" [ngClass]="getEstado(habito)">
+                <div class="headHabito">
+                    <h2> {{habito.nombre}} </h2>
+
+                    @if(habito.estado === 'completado'){
+                        <span class="completedText">Completado</span>
+                    }@else if (habito.estado === 'enProgreso') {
+                        <span class="inProgressText">En progreso</span>
+                    }@else if(habito.estado === 'pausado'){
+                        <span class="inProgressText">Pausado</span>
+                    }
+
+                </div>
+                <div class="habitoInfo">
+                    <div class="progressBar">
+                        <span class="habitoStats">{{habito.diasCompletados}}/{{habito.siguienteNivel}}</span>
+                        <span class="completeBar" [style.width.%]="getProgreso(habito)"></span>
+                    </div>
+                    <img [src]="getImagenUrl(habito.urlImagen)" alt="nivel habito" class="imgNivelHabito">
+                </div>
+                <div class="habitoActions">
+                    
+                    @if(habito.estado === 'enProgreso' || habito.estado === 'pausado'){
+                        <button class="btn btn-primary" (click)="changeState(habito)">{{getName(habito)}}</button>
+                    }@else if(habito.estado === 'pendiente'){
+                        <button class="btn btn-primary" (click)="iniciar(habito)">Iniciar</button>
+                    }
+                    <button class="btn btn-danger" (click)="eliminarHabito(habito)">Eliminar</button>
+                </div>
+                @if(habito.estado === 'enProgreso' || habito.estado === 'pausado'){
+                    <div class="tiempo">
+                        <span class="tiempoRestante">{{formatearTiempo(getTiempoActual(habito))}}</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,12 +1,16 @@
 <main>
     <div class="menuLateral">
-        <a routerLink="/home">
+        <a routerLink="/home" class="logo">
             <img src="./logoNegro.png" alt="GoHabits Logo" class="logoMenuLat">
         </a>
         <nav>
             <a routerLink="/home">
                 <img src="home.svg" alt="Home">
                 <span class="textoMenuLat"> Inicio </span>
+            </a>
+            <a routerLink="/habitos">
+                <img src="habitos.svg" alt="Habitos">
+                <span class="textoMenuLat"> Habitos </span>
             </a>
             <a (click)="abrirModal('buscar')">
                 <img src="search.svg" alt="Buscar">
