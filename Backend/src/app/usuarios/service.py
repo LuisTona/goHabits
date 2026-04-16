@@ -95,3 +95,49 @@ def eliminar_imagen(ruta_imagen: str):
             raise HTTPException(status_code=404, detail="Imagen no encontrada para eliminar")
     except Exception as e:
         raise HTTPException(status_code=400, detail="Error al eliminar la imagen")
+    
+def obtener_habitos_usuario_servicio(userId: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        consulta = """
+        SELECT 
+            UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.completado_hoy AS completadoHoy, UH.fecha_creacion,
+            RH.frecuencia_semanal AS objetivoSemanal, RH.completado, RH.hora_inicio, RH.duracion_habito,
+            IA.url_imagen AS urlImagen, IS.num_dias AS siguiente_nivel 
+        FROM usuarios_habitos UH
+        JOIN registros_habitos RH 
+            ON UH.id = RH.id_usuario_habito
+        LEFT JOIN imagenes_habitos IA
+            ON IA.num_dias = (
+                SELECT MAX(i1.num_dias)
+                FROM insignias i1
+                WHERE i1.num_dias <= UH.dias_completados
+            )
+        LEFT JOIN insignias IS
+            ON IS.num_dias = (
+                SELECT MIN(i2.num_dias)
+                FROM insignias i2
+                WHERE i2.num_dias > UH.dias_completados
+            )
+        WHERE UH.id_usuario = %s
+        """
+        cursor.execute(consulta, (userId,))
+        resultados = cursor.fetchall()
+
+        habitos_usuario = []
+        for fila in resultados:
+            habito = {
+                "nombre": fila[0],
+                "frecuencia": fila[1],
+                "objetivo": fila[2],
+                "tiempo": fila[3]
+            }
+            habitos_usuario.append(habito)
+
+        return habitos_usuario
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
