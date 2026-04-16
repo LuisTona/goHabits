@@ -56,7 +56,7 @@ input[type="checkbox"]{
   cursor:pointer;
 }
 
-.btn:hover{ background: rgba(255,255,255,.10); }
+/* .btn:hover{ background: rgba(255,255,255,.10); } */
 
 .btn-primary{
   background: var(--primary);
@@ -64,7 +64,15 @@ input[type="checkbox"]{
   color: #061226;
 }
 
-.btn-primary:hover{ filter: brightness(1.05); }
+.btn-primary:hover{ filter: brightness(0.80); }
+
+.btn-danger{
+  background: var(--danger);
+  border: none;
+  color: #fff;
+}
+
+.btn-danger:hover{ filter: brightness(0.80); }
 
 .muted{ color: var(--muted); }
 
