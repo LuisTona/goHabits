@@ -33,8 +33,8 @@ def agregar_habito_usuario(habito, userId: int):
         conexion = obtener_conexion()
         cursor = conexion.cursor()
         
-        consulta = "INSERT INTO usuarios_habitos (id_usuario, habito, personalizado, notificaciones, frecuencia, objetivo, tiempo) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-        cursor.execute(consulta, (userId, habito.nombre, habito.personalizado, habito.notificaciones, habito.frecuencia, habito.goal, habito.tiempo))
+        consulta = "INSERT INTO usuarios_habitos (id_usuario, habito, personalizado, notificaciones, frecuencia, objetivo, tiempo, dias_completados) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        cursor.execute(consulta, (userId, habito.nombre, habito.personalizado, habito.notificaciones, habito.frecuencia, habito.goal, habito.tiempo, 0))
         
         conexion.commit()
         cursor.close()
@@ -63,7 +63,7 @@ def crear_publicacion(publicacion, userId: int):
     
 def guardar_imagen(imagen: UploadFile):
     BASE_DIR = Path(__file__).resolve().parents[3]
-    UPLOAD_DIR = BASE_DIR / "uploads"
+    UPLOAD_DIR = BASE_DIR / "uploads_private"
     try:
         with Image.open(imagen.file) as img:
             if img.format.lower() not in ["jpeg", "png", "gif", "bmp", "webp"]:
@@ -80,13 +80,13 @@ def guardar_imagen(imagen: UploadFile):
             file = file.convert("RGB")
         
         file.save(ruta_guardado, "WEBP", quality=80)
-        return f"/uploads/{nombre_archivo}"
+        return f"/uploads_private/{nombre_archivo}"
     except Exception as e:
         raise HTTPException(status_code=400, detail="Error al guardar la imagen")
 
 def eliminar_imagen(ruta_imagen: str):
     BASE_DIR = Path(__file__).resolve().parents[3]
-    UPLOAD_DIR = BASE_DIR / "uploads"
+    UPLOAD_DIR = BASE_DIR / "uploads_private"
     ruta_completa = os.path.join(UPLOAD_DIR, os.path.basename(ruta_imagen))
     try:
         if os.path.exists(ruta_completa):
@@ -102,20 +102,21 @@ def obtener_habitos_usuario_servicio(userId: int):
         cursor = conexion.cursor()
         consulta = """
         SELECT 
-            UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.completado_hoy AS completadoHoy, UH.fecha_creacion,
-            RH.frecuencia_semanal AS objetivoSemanal, RH.completado, RH.hora_inicio, RH.duracion_habito,
-            IA.url_imagen AS urlImagen, IS.num_dias AS siguiente_nivel 
+            UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.ultima_fecha_completado AS completadoHoy, UH.fecha_creacion,
+            UH.estado, UH.inicio_habito AS horaInicio, UH.tiempo AS duracionHabito,
+            RH.completado,
+            IA.imagen_url AS urlImagen, ISG.num_dias AS siguiente_nivel 
         FROM usuarios_habitos UH
-        JOIN registros_habitos RH 
+        LEFT JOIN registros_habitos RH 
             ON UH.id = RH.id_usuario_habito
-        LEFT JOIN imagenes_habitos IA
+        LEFT JOIN insignias IA
             ON IA.num_dias = (
                 SELECT MAX(i1.num_dias)
                 FROM insignias i1
                 WHERE i1.num_dias <= UH.dias_completados
             )
-        LEFT JOIN insignias IS
-            ON IS.num_dias = (
+        LEFT JOIN insignias ISG
+            ON ISG.num_dias = (
                 SELECT MIN(i2.num_dias)
                 FROM insignias i2
                 WHERE i2.num_dias > UH.dias_completados
@@ -129,14 +130,21 @@ def obtener_habitos_usuario_servicio(userId: int):
         for fila in resultados:
             habito = {
                 "nombre": fila[0],
-                "frecuencia": fila[1],
-                "objetivo": fila[2],
-                "tiempo": fila[3]
+                "diasCompletados": fila[1],
+                "completadoHoy": fila[2],
+                "fechaCreacion": fila[3],
+                "estado": fila[4],
+                "horaInicio": fila[5],
+                "duracionHabito": fila[6],
+                "completado": fila[7],
+                "urlImagen": fila[8],
+                "siguienteNivel": fila[9]
             }
             habitos_usuario.append(habito)
 
         return habitos_usuario
     except Exception as e:
+        print("Error al obtener hábitos del usuario:", str(e))
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         cursor.close()

@@ -43,7 +43,7 @@ def crear_publicacion_servicio(imagen: UploadFile = File(...), descripcion: str 
         eliminar_imagen(publicacion.url)  # Elimina la imagen si ocurre un error al crear la publicación
         raise HTTPException(status_code=400, detail="Error al crear la publicación")
     
-@router.get("/habitosUsuario")
+@router.get("/getHabitosUsuario")
 def obtener_habitos_usuario(userId: int = Depends(get_current_user)):
     habitos_usuario = obtener_habitos_usuario_servicio(userId)
     return {"habitos_usuario": habitos_usuario}
