@@ -1,0 +1,24 @@
+<div class="main">
+    <div class="overlay">
+        <div class="mainContent">
+            <div class="closeButton" (click)="cerrarModal()">&times;</div>
+            @if(accion === 'eliminar') {
+                <p class="error-message">{{ mensaje }}</p>
+                <div class="modalActions">
+                    <button class="btn btn-primary">Confirmar</button>
+                    <button class="btn btn-danger" (click)="cerrarModal()">Cancelar</button>
+                </div>
+            }@else if(accion === 'realizado') {
+                <p class="success-message">{{ mensaje }}</p>
+                <div class="modalActions">
+                    <button class="btn btn-primary" (click)="cerrarModal()">Aceptar</button>
+                </div>
+            }@else if (accion === 'error') {
+                <p class="error-message">{{ mensaje }}</p>
+                <div class="modalActions">
+                    <button class="btn btn-primary" (click)="cerrarModal()">Aceptar</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
