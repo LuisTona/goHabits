@@ -4,6 +4,12 @@ import {CanDeactivateFn} from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { CrearPublicacion } from "../crear-publicacion/crear-publicacion";
+
+// Mirar this.crearPublicacion en el html para cambiar el funcionamiento  de la publicacion
+// si crearPublicacion es true, se muestra el formulario de crear habito, si es false,
+// se muestra el componente de crear publicacion,
+// mirar para cambiar el nombre de la variable o el funcionamiento de true/false a false/true
 
 export interface CanLeave{
   cambiosGuardados: boolean;
@@ -18,7 +24,7 @@ export const cambioNoGuardado: CanDeactivateFn<CanLeave> = (component: CanLeave)
 
 @Component({
   selector: 'app-add-habit',
-  imports: [ FormsModule],
+  imports: [FormsModule, CrearPublicacion],
   templateUrl: './add-habit.html',
   styleUrls: ['./add-habit.css'],
 })
@@ -28,28 +34,33 @@ export class AddHabit {
 
   constructor(private http: HttpClient, private router: Router, private authService: AuthService) {}
   private readonly apiUrl = "http://localhost:8000/usuarios";
-  // @HostListener('window:beforeunload', ['$event'])
-  // unloadNotification($event: any) {
-  //   if (this.cambiosGuardados) {
-  //     $event.returnValue = true;
-  //   }
-  // }
+  @HostListener('window:beforeunload', ['$event'])
+  unloadNotification($event: any) {
+    if (this.cambiosGuardados) {
+      $event.returnValue = true;
+    }
+  }
   
   @Output() cerrar = new EventEmitter<void>();
-
+  
   // Funcion para cerrar la ventana modal del habito que estamos creando
   cerrarModal() {
-    if (this.cambiosGuardados) {
+    if (this.cambiosGuardados && !this.crearHabito) {
       const confirmacion = confirm("Tienes cambios sin guardar. ¿Estás seguro de que quieres cerrar?");
       if (confirmacion) {
+        this.resetData();
         this.cerrar.emit();
       }
+    }else if(!this.cambiosGuardados && !this.crearHabito) {
+      this.resetData();
+      this.cerrar.emit();
     }
   }
 
   selectedOption: string = '';
   cambiosGuardados: boolean = false;
   habitosPredefinidos: any[] = [];
+  crearHabito: boolean = true;
   habito = {
     userId: 3,
     nombre: '',
@@ -89,16 +100,17 @@ export class AddHabit {
   // Lógica para guardar los cambios del hábito
   guardarCambios() {
     this.comprobacion();
-    console.log(!this.errorGoal, !this.errorTiempo, !this.errorGoalLetras, !this.errorTiempoLetras);
     if(!this.errorGoal && !this.errorTiempo && !this.errorGoalLetras && !this.errorTiempoLetras) {
       
       const token = this.authService.getToken();
       
+      this.habito.tiempo = (parseInt(this.habito.tiempo) * 60).toString();
+
       this.http.post<any>(`${this.apiUrl}/crearHabito`, this.habito, { headers: { Authorization: `Bearer ${token}` } }).subscribe({
         next: (res) => {
           this.resetData();
           this.cambiosGuardados = false;
-          this.cerrar.emit();
+          this.crearHabito = false;
         },
         error: (err) => {
           console.error('Error al crear hábito:', err);
@@ -119,11 +131,13 @@ export class AddHabit {
       notificaciones: false,
       personalizado: this.habito.personalizado
     };
+
     this.errorGoalLetras = false;
     this.errorGoal = false;
     this.errorTiempo = false;
     this.errorTiempoLetras = false;
     this.cambiosGuardados = false;
+    this.crearHabito = true;
   }
 
   // Funcion que selecciona la opcion del usuario de crear un habito personalizado o un habito de la lista
