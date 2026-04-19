@@ -1,8 +1,11 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
-from app.usuarios.schemas import HabitoUsuario, Publicacion
+from app.usuarios.schemas import HabitoUsuario, HabitoUsuarioResponse, Publicacion
 from app.usuarios.service import (
-    eliminar_imagen, obtener_habitos_predefinidos, agregar_habito_usuario, crear_publicacion, guardar_imagen, obtener_habitos_usuario_servicio
+    eliminar_habito_usuario, eliminar_imagen, iniciar_habito_usuario,
+    obtener_habitos_predefinidos, agregar_habito_usuario,
+    crear_publicacion, guardar_imagen,
+    obtener_habitos_usuario_servicio, pausar_habito_usuario
 )
 
 router = APIRouter(
@@ -47,3 +50,26 @@ def crear_publicacion_servicio(imagen: UploadFile = File(...), descripcion: str 
 def obtener_habitos_usuario(userId: int = Depends(get_current_user)):
     habitos_usuario = obtener_habitos_usuario_servicio(userId)
     return {"habitos_usuario": habitos_usuario}
+
+@router.post("/iniciarHabito")
+def iniciar_habito(habito: HabitoUsuarioResponse, userId: int = Depends(get_current_user)):
+    # Lógica para iniciar el hábito (actualizar estado, hora de inicio, etc.)
+    iniciar_habito_usuario(habito, userId)
+    return {"mensaje": f"Hábito con ID {habito.id} iniciado para el usuario {userId}"}
+
+@router.patch("/pausarHabito")
+def pausar_habito(habito: HabitoUsuarioResponse, userId: int = Depends(get_current_user)):
+    try:
+        # Lógica para pausar el hábito (actualizar estado, calcular duración restante, etc.)
+        pausar_habito_usuario(habito, userId)
+        return {"mensaje": f"Hábito con ID {habito.id} pausado para el usuario {userId}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@router.delete("/eliminarHabito")
+def eliminar_habito(id: int, userId: int = Depends(get_current_user)):
+    try:
+        eliminar_habito_usuario(id, userId)
+        return {"mensaje": f"Hábito con ID {id} eliminado para el usuario {userId}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

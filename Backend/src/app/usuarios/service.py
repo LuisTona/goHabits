@@ -102,8 +102,8 @@ def obtener_habitos_usuario_servicio(userId: int):
         cursor = conexion.cursor()
         consulta = """
         SELECT 
-            UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.ultima_fecha_completado AS completadoHoy, UH.fecha_creacion,
-            UH.estado, UH.inicio_habito AS horaInicio, UH.tiempo AS duracionHabito,
+            UH.id, UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.ultima_fecha_completado AS completadoHoy, UH.fecha_creacion,
+            UH.estado, UH.inicio_habito AS horaInicio, UH.tiempo AS duracionHabito, UH.duracion_restante AS duracionRestante,
             RH.completado,
             IA.imagen_url AS urlImagen, ISG.num_dias AS siguiente_nivel 
         FROM usuarios_habitos UH
@@ -129,22 +129,68 @@ def obtener_habitos_usuario_servicio(userId: int):
         habitos_usuario = []
         for fila in resultados:
             habito = {
-                "nombre": fila[0],
-                "diasCompletados": fila[1],
-                "completadoHoy": fila[2],
-                "fechaCreacion": fila[3],
-                "estado": fila[4],
-                "horaInicio": fila[5],
-                "duracionHabito": fila[6],
-                "completado": fila[7],
-                "urlImagen": fila[8],
-                "siguienteNivel": fila[9]
+                "id": fila[0],
+                "nombre": fila[1],
+                "diasCompletados": fila[2],
+                "completadoHoy": fila[3],
+                "fechaCreacion": fila[4],
+                "estado": fila[5],
+                "horaInicio": fila[6],
+                "duracionHabito": fila[7],
+                "duracionRestante": fila[8],
+                "completado": fila[9],
+                "urlImagen": fila[10],
+                "siguienteNivel": fila[11]
             }
             habitos_usuario.append(habito)
 
         return habitos_usuario
     except Exception as e:
         print("Error al obtener hábitos del usuario:", str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def iniciar_habito_usuario(habito, userId: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        
+        consulta = "UPDATE usuarios_habitos SET estado = 'enProgreso', inicio_habito = NOW() WHERE id = %s AND id_usuario = %s"
+        cursor.execute(consulta, (habito.id, userId))
+        
+        conexion.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def pausar_habito_usuario(habito, userId: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        
+        consulta = "UPDATE usuarios_habitos SET estado = 'pausado', duracion_restante = %s WHERE id = %s AND id_usuario = %s"
+        cursor.execute(consulta, (habito.duracionRestante, habito.id, userId))
+        conexion.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+        
+def eliminar_habito_usuario(id: int, userId: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        
+        consulta = "DELETE FROM usuarios_habitos WHERE id = %s AND id_usuario = %s"
+        cursor.execute(consulta, (id, userId))
+        
+        conexion.commit()
+    except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         cursor.close()
