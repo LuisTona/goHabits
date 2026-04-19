@@ -5,12 +5,11 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CrearPublicacion } from "../crear-publicacion/crear-publicacion";
-
-// Mirar this.crearPublicacion en el html para cambiar el funcionamiento  de la publicacion
-// si crearPublicacion es true, se muestra el formulario de crear habito, si es false,
-// se muestra el componente de crear publicacion,
-// mirar para cambiar el nombre de la variable o el funcionamiento de true/false a false/true
-
+import { ModalMensaje } from '../../layout/modal-mensaje/modal-mensaje';
+// Confirmar si el usuario quiere crear una publicacion despues de crear el habito o no,
+// si no quiere crear la publicacion se le redirigira a la pagina de habitos,
+// si quiere crear la publicacion se le abrira el modal de crear publicacion y 
+// al cerrar ese modal se le redirigira a la pagina de habitos
 export interface CanLeave{
   cambiosGuardados: boolean;
 }
@@ -24,7 +23,7 @@ export const cambioNoGuardado: CanDeactivateFn<CanLeave> = (component: CanLeave)
 
 @Component({
   selector: 'app-add-habit',
-  imports: [FormsModule, CrearPublicacion],
+  imports: [FormsModule, CrearPublicacion, ModalMensaje],
   templateUrl: './add-habit.html',
   styleUrls: ['./add-habit.css'],
 })
@@ -51,7 +50,7 @@ export class AddHabit {
         this.resetData();
         this.cerrar.emit();
       }
-    }else if(!this.cambiosGuardados && !this.crearHabito) {
+    }else if(!this.cambiosGuardados && !this.crearHabito || this.crearHabito) {
       this.resetData();
       this.cerrar.emit();
     }
@@ -75,7 +74,9 @@ export class AddHabit {
   errorGoal: boolean = false;
   errorTiempo: boolean = false;
   errorTiempoLetras: boolean = false;
-
+  mensajeModal: string = '';
+  accionModal: string = '';
+  mostrarModalMensaje: boolean = false;
   onChange() {
     this.cambiosGuardados = true;
   }
@@ -92,7 +93,9 @@ export class AddHabit {
         return this.habitosPredefinidos;
       },
       error: (err) => {
-        console.error('Error fetching predefined habits:', err);
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al cargar los hábitos predefinidos por favor inténtalo de nuevo';
+        this.accionModal = 'error';
       }
     });
   }
@@ -113,7 +116,9 @@ export class AddHabit {
           this.crearHabito = false;
         },
         error: (err) => {
-          console.error('Error al crear hábito:', err);
+          this.mostrarModalMensaje = true;
+          this.mensajeModal = 'Error al crear el hábito por favor inténtalo de nuevo';
+          this.accionModal = 'error';
         }
       });
     }

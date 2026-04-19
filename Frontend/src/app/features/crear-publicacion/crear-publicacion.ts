@@ -1,7 +1,7 @@
 import { Component, ElementRef, ViewChild } from "@angular/core";
 import { EventEmitter, Output } from "@angular/core";
-import { AfterViewChecked } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
+import { ModalMensaje } from "../../layout/modal-mensaje/modal-mensaje";
 // Futuro: implementar un zoom en la imagen para que el usuario pueda ajustar mejor el encuadre, 
 // se puede hacer con un slider que ajuste el tamaño de la imagen dentro del marco de publicación, 
 // y se puede implementar con CSS utilizando transform: scale() para hacer zoom in y zoom out en la imagen, 
@@ -10,7 +10,7 @@ import {CdkDrag} from "@angular/cdk/drag-drop";
 import { FormsModule } from "@angular/forms";
 @Component({
     selector: "app-crear-publicacion",
-    imports: [CdkDrag, FormsModule],
+    imports: [CdkDrag, FormsModule, ModalMensaje],
     templateUrl:"./crear-publicacion.html",
     styleUrls: ["./crear-publicacion.css"]
 })
@@ -20,6 +20,9 @@ export class CrearPublicacion {
     constructor(private http: HttpClient) {}
     @Output() cerrar = new EventEmitter<void>();
     @ViewChild('previewImagen') previewImagen?: ElementRef;
+    mostrarModal: boolean = false;
+    mensajeModal: string = '';
+    accionModal: string = '';
 
     previewUrl: string = '';
     steps: number = 1;
@@ -143,12 +146,14 @@ export class CrearPublicacion {
         this.http.post("http://localhost:8000/usuarios/crearPublicacion", formData)
         .subscribe({
             next: (response) => {
-                console.log("Publicación creada con éxito:", response);
-                this.cerrarModal();
+                this.mensajeModal = "Publicación creada con éxito.";
+                this.accionModal = "realizado";
+                this.mostrarModal = true;
             },
             error: (error) => {
-                alert("Error al crear la publicación. Por favor, inténtalo de nuevo.");
-                console.error("Error al crear la publicación:", error);
+                this.mensajeModal = "Error al crear la publicación. Por favor, inténtalo de nuevo.";
+                this.accionModal = "error";
+                this.mostrarModal = true;
             }
         });
     }

@@ -1,44 +1,48 @@
-<div class="overlay">
-    <div class="modal card" (click)="$event.stopPropagation()">
-        <div class="modal__header">
-            <h2>Crear nueva publicación</h2>
-            <button class="icon-btn" (click)="cerrarModal()">✕</button>
-        </div>
-        <div class="modal__nav">
-            <div class="back-button btn" (click)="volver()">← Volver</div>
-        </div>
-        <div class="modal__body">
-
-            @switch (steps) {
-                @case (1) {
-                    <div class="imagenPublicacion" (click)="crearPublicacion()">
-                        <img src="./add.svg" alt="añadir imagen" class="iconoAñadirImagen">
-                        <div class="textoPublicacion">Haz clic en la imagen para añadir una imagen a tu publicación</div>
-                    </div>
-
-                } @case (2) {
-                    <div class="imagenPublicacion">
-                        <img src="{{previewUrl}}" alt="imagen seleccionada" id="imagenPreview" >
-                        <div 
-                            class="cdkDragLayer"
-                            cdkDrag
-                            (cdkDragStarted)="iniciarMover($event)"
-                            (cdkDragMoved)="moverImagen($event)"
-                            (cdkDragEnded)="finMover($event)">
+@if(mostrarModal) {
+    <app-modal-mensaje (click)="cerrarModal()" [mensaje]="mensajeModal" [accion]="accionModal"/>
+}@else {
+    <div class="overlay">
+        <div class="modal card" (click)="$event.stopPropagation()">
+            <div class="modal__header">
+                <h2>Crear nueva publicación</h2>
+                <button class="icon-btn" (click)="cerrarModal()">✕</button>
+            </div>
+            <div class="modal__nav">
+                <div class="back-button btn" (click)="volver()">← Volver</div>
+            </div>
+            <div class="modal__body">
+    
+                @switch (steps) {
+                    @case (1) {
+                        <div class="imagenPublicacion" (click)="crearPublicacion()">
+                            <img src="./add.svg" alt="añadir imagen" class="iconoAñadirImagen">
+                            <div class="textoPublicacion">Haz clic en la imagen para añadir una imagen a tu publicación</div>
                         </div>
-                    </div>
-                    <button class="btn btn-primary" (click)="siguiente()" [disabled]="nextStep">Siguiente</button>
-                } @case (3) {
-                    <textarea name="" id="descripcionPublicacion" placeholder="Escribe una descripción para tu publicación" [(ngModel)]="descripcion" cols="75" maxlength="500"></textarea>
-                    <button class="btn btn-primary" (click)="siguiente()">Siguiente</button>
-                } @case (4) {
-                    <div class="imagenPublicacion" #previewImagen>
-                        <img src="{{previewUrl}}" alt="imagen seleccionada" class="iconoAñadirImagen" id="imagenPreviewDefinitiva">
-                    </div>
-                    <textarea name="" id="descripcionPublicacion" disabled>{{descripcion}}</textarea>
-                    <button class="btn btn-primary" (click)="publicar()">Publicar</button>
+    
+                    } @case (2) {
+                        <div class="imagenPublicacion">
+                            <img src="{{previewUrl}}" alt="imagen seleccionada" id="imagenPreview" >
+                            <div 
+                                class="cdkDragLayer"
+                                cdkDrag
+                                (cdkDragStarted)="iniciarMover($event)"
+                                (cdkDragMoved)="moverImagen($event)"
+                                (cdkDragEnded)="finMover($event)">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" (click)="siguiente()" [disabled]="nextStep">Siguiente</button>
+                    } @case (3) {
+                        <textarea name="" id="descripcionPublicacion" placeholder="Escribe una descripción para tu publicación" [(ngModel)]="descripcion" cols="75" maxlength="500"></textarea>
+                        <button class="btn btn-primary" (click)="siguiente()">Siguiente</button>
+                    } @case (4) {
+                        <div class="imagenPublicacion" #previewImagen>
+                            <img src="{{previewUrl}}" alt="imagen seleccionada" class="iconoAñadirImagen" id="imagenPreviewDefinitiva">
+                        </div>
+                        <textarea name="" id="descripcionPublicacion" disabled>{{descripcion}}</textarea>
+                        <button class="btn btn-primary" (click)="publicar()">Publicar</button>
+                    }
                 }
-            }
+            </div>
         </div>
     </div>
-</div>
+}
