@@ -23,39 +23,9 @@ export class Habitos {
   // asi da el tiempo restante y no sobrecargando el backend
   // si un habito se pausa y no se completa en el dia, se reiniciara a las 00:00h
   //  
-  listaHabitosEjemplo = [
-    {
-      id:1,
-      nombre:'a',
-      diasCompletado:3,
-      completadoHoy:false,
-      objetivoSemanal:5,
-      duracionHabito:10, //Cuando introduzcan los minutos en la duracion del habito, cambiarlo a segundos
-      siguienteNivel:15,
-      imgNivel:'asd',
-      duracionRestante:null,
-      completado:false, //Completado semanalmente, no diariamente
-      estado:'pendiente' //Añadir estado para saber si el habito esta en progreso, pausado, completado o pendiente en el backend
-    },
-    {
-      id:3,
-      nombre:'aasd',
-      diasCompletado:4,
-      completadoHoy:false,
-      objetivoSemanal:7,
-      duracionHabito:600,
-      siguienteNivel:7,
-      imgNivel:'asd',
-      duracionRestante:null,
-      completado:false,
-      estado:'pendiente'
-    }
-  ]
-
 
   ngOnInit(){
     this.getHabitos()
-    this.cargarHabitosLocal();
     
     this.tickInterval = setInterval(() => {
       this.listaHabitos = [...this.listaHabitos]
@@ -88,9 +58,8 @@ export class Habitos {
       return 'inProgress'
     }else if(habito.estado === 'pausado'){
       return 'paused'
-    }else{
-      return 'pending'
     }
+    return 'pending'
   }
 
   iniciar(habito:any){
@@ -98,19 +67,9 @@ export class Habitos {
     if(!token) return;
 
     if(habito.estado === 'completado' || habito.estado === 'enProgreso') return;
-    
-    habito.estado = 'enProgreso';
-    
-    if(!habito.duracionRestante){
-      habito.duracionRestante = habito.duracionHabito;
-    }
-    
-    if(!habito.horaInicio){
-      habito.horaInicio = Date.now();
-      
-    }
-    this.guardarHabitosLocal();
+
     this.iniciarHabitoBackend(habito);
+    
   }
   
   eliminarHabito(habito:any){
@@ -131,48 +90,32 @@ export class Habitos {
   pausar(habito:any){
 
     if(habito.estado === 'completado' || !habito.horaInicio) return;
-    const tiempoTranscurrido = Math.floor((Date.now() - habito.horaInicio) / 1000);
-    
+    const inicio = new Date(habito.horaInicio).getTime();
+    const tiempoTranscurrido = Math.floor((Date.now() - inicio) / 1000);
+
     habito.duracionRestante = Math.max(habito.duracionRestante - tiempoTranscurrido, 0);
     habito.horaInicio = null;
-    
-    if(habito.duracionRestante <= 0){
-      habito.estado = 'completado';
-    }else{
-      habito.estado = 'pausado';
-    }
-
     this.pausarHabitoBackend(habito);
-    this.getEstado(habito);
-    this.guardarHabitosLocal();
   }
 
   getTiempoActual(habito:any){
-    if(habito.estado !== 'enProgreso' && !habito.horaInicio){
-      return habito.duracionRestante;
-    }
-    const tiempoTranscurrido = Math.floor((Date.now() - habito.horaInicio) / 1000);
-    const actual = habito.duracionRestante - tiempoTranscurrido;
+    if(habito.estado !== 'enProgreso' || !habito.horaInicio) return habito.duracionRestante;
     
-    if(actual <= 0){
+    if(!habito.duracionRestante){
+      habito.duracionRestante = habito.duracionHabito;
+    }
+    const inicio = new Date(habito.horaInicio).getTime();
+    const tiempoTranscurrido = Math.floor((Date.now() - inicio) / 1000);
+    const actual = habito.duracionRestante - tiempoTranscurrido;
+
+    if(actual <= 0 && habito.horaInicio){
       habito.estado = 'completado';
       habito.horaInicio = null;
-      this.guardarHabitosLocal();
+      this.habitoCompletado(habito);
       return 0;
     }
-    
-    return actual;
-  }
 
-  guardarHabitosLocal(){
-    localStorage.setItem('habitos', JSON.stringify(this.listaHabitos));
-  }
-  
-  cargarHabitosLocal(){
-    const habitosGuardados = localStorage.getItem('habitos');
-    if(habitosGuardados){
-      this.listaHabitos = JSON.parse(habitosGuardados);
-    }
+    return actual;
   }
 
   formatearTiempo(segundos:number){
@@ -205,11 +148,10 @@ export class Habitos {
     // el backend responderia con el tiempo restante y el estado del habito, que se actualizarian en la interfaz
     const token = this.authService.getToken()
     if(!token) return;
+
     this.http.post<any>(`${this.apiUrl}/usuarios/iniciarHabito`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
-        habito.duracionRestante = res.duracionRestante;
-        habito.estado = res.estado;
-        this.guardarHabitosLocal();
+        this.getHabitos();
       },
       error: (err) =>{
         console.error(err);
@@ -225,13 +167,18 @@ export class Habitos {
 
     this.http.post<any>(`${this.apiUrl}/usuarios/pausarHabito`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
-        habito.duracionRestante = res.duracionRestante;
-        habito.estado = res.estado;
-        this.guardarHabitosLocal();
+        this.getHabitos();
       },
       error: (err) =>{
         console.error(err);
       }
     })
+  }
+
+  habitoCompletado(habito:any){
+    // aqui se haria la llamada al backend para marcar el habito como completado, enviando el id del habito
+    // el backend responderia con el nuevo estado del habito y los dias completados, que se actualizarian en la interfaz
+    const token = this.authService.getToken()
+    if(!token) return;
   }
 }
