@@ -42,7 +42,7 @@
                     }@else if(habito.estado === 'pendiente'){
                         <button class="btn btn-primary" (click)="iniciar(habito)">Iniciar</button>
                     }
-                    <button class="btn btn-danger" (click)="eliminarHabito(habito)">Eliminar</button>
+                    <button class="btn btn-danger" (click)="eliminarHabitoButton(habito)">Eliminar</button>
                 </div>
                 @if(habito.estado === 'enProgreso' || habito.estado === 'pausado'){
                     <div class="tiempo">
@@ -52,4 +52,7 @@
             </div>
         }
     </div>
+    @if(mostrarModalMensaje) {
+      <app-modal-mensaje (click)="accionModal($event, eliminarHabitoId)" [mensaje]="mensajeModal" [accion]="accionModalMensaje"/>
+    }
 </div>

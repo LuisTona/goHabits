@@ -2,11 +2,12 @@ import { Component } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { AuthService } from "../../services/auth.service";
 import { CommonModule } from "@angular/common";
+import { ModalMensaje } from "../../layout/modal-mensaje/modal-mensaje";
 @Component({
   selector: "app-habitos",
   templateUrl: "./habitos.html",
   styleUrls: ["./habitos.css"],
-  imports: [CommonModule]
+  imports: [CommonModule, ModalMensaje]
 })
 export class Habitos {
 
@@ -15,6 +16,12 @@ export class Habitos {
   
   private tickInterval: any;
   
+  eliminarHabitoId: number | null = null;
+  mostrarModalMensaje: boolean = false;
+  mensajeModal: string = '';
+  mostrarModalMensajeError: boolean = false;
+  mensajeModalError: string = '';
+  accionModalMensaje: string = '';
   listaHabitos: any[] = [];
   // hay que mirar como se evaluara si se ha completado esa semana o no, viendo el objetivo semanal y 
   // comparandolo con en nº de veces que se ha completado esa semana veces_completado
@@ -22,7 +29,6 @@ export class Habitos {
   // eso se ejecutara en el backend o en el front, en el front se puede traer la hora de inicio y restarlo a la hora actual
   // asi da el tiempo restante y no sobrecargando el backend
   // si un habito se pausa y no se completa en el dia, se reiniciara a las 00:00h
-  //  
 
   ngOnInit(){
     this.getHabitos()
@@ -45,7 +51,8 @@ export class Habitos {
         return this.listaHabitos;
       },
       error: (err) =>{
-        console.error(err);
+        this.mensajeModalError = 'Error al cargar los hábitos por favor inténtalo de nuevo';
+        this.accionModalMensaje = 'error';
       }
     })
   }
@@ -72,10 +79,13 @@ export class Habitos {
     
   }
   
-  eliminarHabito(habito:any){
+  eliminarHabitoButton(habito:any){
     const token = this.authService.getToken()
     if(!token) return;
-
+    this.eliminarHabitoId = habito.id;
+    this.mostrarModalMensaje = true;
+    this.mensajeModal = '¿Estás seguro de que quieres eliminar este hábito?';
+    this.accionModalMensaje = 'eliminar';
   }
   
   changeState(habito:any){
@@ -154,7 +164,8 @@ export class Habitos {
         this.getHabitos();
       },
       error: (err) =>{
-        console.error(err);
+        this.mensajeModalError = 'Error al iniciar el hábito por favor inténtalo de nuevo';
+        this.accionModalMensaje = 'error';
       }
     })
   }
@@ -165,12 +176,29 @@ export class Habitos {
     const token = this.authService.getToken()
     if(!token) return;
 
-    this.http.post<any>(`${this.apiUrl}/usuarios/pausarHabito`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
+    this.http.patch<any>(`${this.apiUrl}/usuarios/pausarHabito`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
         this.getHabitos();
       },
       error: (err) =>{
-        console.error(err);
+        this.mensajeModalError = 'Error al pausar el hábito por favor inténtalo de nuevo';
+        this.accionModalMensaje = 'error';
+      }
+    })
+  }
+  eliminarHabito(id:number | null){
+    const token = this.authService.getToken()
+    if(!token) return;
+
+    this.http.delete<any>(`${this.apiUrl}/usuarios/eliminarHabito?id=${id}`, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
+      next: (res) =>{
+        this.getHabitos();
+        this.mensajeModal = 'Hábito eliminado correctamente';
+        this.accionModalMensaje = 'realizado';
+      },
+      error: (err) =>{
+        this.mensajeModalError = 'Error al eliminar el hábito por favor inténtalo de nuevo';
+        this.accionModalMensaje = 'error';
       }
     })
   }
@@ -180,5 +208,16 @@ export class Habitos {
     // el backend responderia con el nuevo estado del habito y los dias completados, que se actualizarian en la interfaz
     const token = this.authService.getToken()
     if(!token) return;
+  }
+
+  accionModal(event: any, id: number | null){
+    if(event.target.innerText === 'Confirmar'){
+      this.eliminarHabito( id );
+    }else{
+      this.cerrarModal()
+    }
+  }
+  cerrarModal(){
+    this.mostrarModalMensaje = false;
   }
 }
