@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, func, Boolean, ForeignKey as FK, Date, Time
+from sqlalchemy import Column, Integer, String, DateTime, UniqueConstraint, func, Boolean, ForeignKey as FK, Date, Time
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from sqlalchemy.ext.declarative import declarative_base
@@ -65,7 +65,13 @@ class registros_habitos(Base):
     completado = Column(Boolean, nullable=False, default=False)
     
     usuario_habito = relationship("usuarios_habitos", back_populates="registros")
-
+    __table_args__ = (
+        UniqueConstraint(
+            "id_usuario_habito",
+            "semana_inicio",
+            name="uq_registro_habito_semana"
+        ),
+    )
 class publicaciones(Base):
     __tablename__ = 'publicaciones'
 
