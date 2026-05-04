@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
 from app.usuarios.schemas import HabitoUsuario, HabitoUsuarioResponse, Publicacion
 from app.usuarios.service import (
-    eliminar_habito_usuario, eliminar_imagen, iniciar_habito_usuario,
+    eliminar_habito_usuario, eliminar_imagen, habito_completado_usuario, iniciar_habito_usuario,
     obtener_habitos_predefinidos, agregar_habito_usuario,
     crear_publicacion, guardar_imagen,
     obtener_habitos_usuario_servicio, pausar_habito_usuario
@@ -71,5 +71,13 @@ def eliminar_habito(id: int, userId: int = Depends(get_current_user)):
     try:
         eliminar_habito_usuario(id, userId)
         return {"mensaje": f"Hábito con ID {id} eliminado para el usuario {userId}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/habitoCompletado")
+def habito_completado(habito: HabitoUsuarioResponse, userId: int = Depends(get_current_user)):
+    try:
+        habito_completado_usuario(habito, userId)
+        return {"mensaje": f"Hábito con ID {habito.id} marcado como completado para el usuario {userId}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
