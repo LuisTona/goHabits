@@ -2,16 +2,18 @@
     <div class="mainContainer">
         <h1>Tus hábitos</h1>
         <nav>
-            <select name="select-Habitos" id="select-Habitos">
+            <select name="select-Habitos-frecuencia" id="select-Habitos-frecuencia" (change)="filtroFrecuencia($event)">
+                <option value="todos" selected>Todos</option>
                 <option value="diario">Diario</option>
                 <option value="semanal">Semanal</option>
                 <option value="mensual">Mensual</option>
             </select>
-            <select name="select-Habitos" id="select-Habitos">
-                <option value="all">Todos los hábitos</option>
-                <option value="completed">Hábitos completados</option>
-                <option value="in-progress">Hábitos en curso</option>
-                <option value="pending">Hábitos pendientes</option>
+            <select name="select-Habitos-estado" id="select-Habitos-estado" (change)="filtroEstado($event)">
+                <option value="todos">Todos los hábitos</option>
+                <option value="completado">Hábitos completados</option>
+                <option value="pausado">Hábitos pausados</option>
+                <option value="enProgreso">Hábitos en curso</option>
+                <option value="pendiente">Hábitos pendientes</option>
             </select>
         </nav>
         @for(habito of listaHabitos; track habito.id){

@@ -19,16 +19,13 @@ export class Habitos {
   eliminarHabitoId: number | null = null;
   mostrarModalMensaje: boolean = false;
   mensajeModal: string = '';
-  mostrarModalMensajeError: boolean = false;
-  mensajeModalError: string = '';
   accionModalMensaje: string = '';
   listaHabitos: any[] = [];
+  listaHabitosOriginal: any[] = [];
+  filtroFrecuenciaValor = 'todos';
+  filtroEstadoValor = 'todos';
   // hay que mirar como se evaluara si se ha completado esa semana o no, viendo el objetivo semanal y 
   // comparandolo con en nº de veces que se ha completado esa semana veces_completado
-  // Tambien se evaluara si se ha iniciado el habito o no, en caso de haberse iniciado se traera el tiempo restante
-  // eso se ejecutara en el backend o en el front, en el front se puede traer la hora de inicio y restarlo a la hora actual
-  // asi da el tiempo restante y no sobrecargando el backend
-  // si un habito se pausa y no se completa en el dia, se reiniciara a las 00:00h
 
   ngOnInit(){
     this.getHabitos()
@@ -47,11 +44,12 @@ export class Habitos {
     const token = this.authService.getToken()
     this.http.get<any>(`${this.apiUrl}/usuarios/getHabitosUsuario`, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
-        this.listaHabitos = res.habitos_usuario;
-        return this.listaHabitos;
+        this.listaHabitosOriginal = res.habitos_usuario;
+        this.aplicarFiltros();
       },
       error: (err) =>{
-        this.mensajeModalError = 'Error al cargar los hábitos por favor inténtalo de nuevo';
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al cargar los hábitos por favor inténtalo de nuevo';
         this.accionModalMensaje = 'error';
       }
     })
@@ -101,8 +99,7 @@ export class Habitos {
 
     if(habito.estado === 'completado' || !habito.horaInicio) return;
     const inicio = new Date(habito.horaInicio).getTime();
-    const tiempoTranscurrido = Math.floor((Date.now() - inicio) / 1000);
-
+    const tiempoTranscurrido = Math.max(Math.floor((Date.now() - inicio) / 1000), 0);
     habito.duracionRestante = Math.max(habito.duracionRestante - tiempoTranscurrido, 0);
     habito.horaInicio = null;
     this.pausarHabitoBackend(habito);
@@ -115,7 +112,7 @@ export class Habitos {
       habito.duracionRestante = habito.duracionHabito;
     }
     const inicio = new Date(habito.horaInicio).getTime();
-    const tiempoTranscurrido = Math.floor((Date.now() - inicio) / 1000);
+    const tiempoTranscurrido = Math.max(Math.floor((Date.now() - inicio) / 1000), 0);
     const actual = habito.duracionRestante - tiempoTranscurrido;
 
     if(actual <= 0 && habito.horaInicio){
@@ -164,24 +161,26 @@ export class Habitos {
         this.getHabitos();
       },
       error: (err) =>{
-        this.mensajeModalError = 'Error al iniciar el hábito por favor inténtalo de nuevo';
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al iniciar el hábito por favor inténtalo de nuevo';
         this.accionModalMensaje = 'error';
       }
     })
   }
-
+  
   pausarHabitoBackend(habito:any){
     // aqui se haria la llamada al backend para pausar el habito, enviando el id del habito y el tiempo transcurrido
     // el backend responderia con el tiempo restante y el estado del habito, que se actualizarian en la interfaz
     const token = this.authService.getToken()
     if(!token) return;
-
+    
     this.http.patch<any>(`${this.apiUrl}/usuarios/pausarHabito`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
         this.getHabitos();
       },
       error: (err) =>{
-        this.mensajeModalError = 'Error al pausar el hábito por favor inténtalo de nuevo';
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al pausar el hábito por favor inténtalo de nuevo';
         this.accionModalMensaje = 'error';
       }
     })
@@ -189,15 +188,17 @@ export class Habitos {
   eliminarHabito(id:number | null){
     const token = this.authService.getToken()
     if(!token) return;
-
+    
     this.http.delete<any>(`${this.apiUrl}/usuarios/eliminarHabito?id=${id}`, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
         this.getHabitos();
+        this.mostrarModalMensaje = true;
         this.mensajeModal = 'Hábito eliminado correctamente';
         this.accionModalMensaje = 'realizado';
       },
       error: (err) =>{
-        this.mensajeModalError = 'Error al eliminar el hábito por favor inténtalo de nuevo';
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al eliminar el hábito por favor inténtalo de nuevo';
         this.accionModalMensaje = 'error';
       }
     })
@@ -208,6 +209,17 @@ export class Habitos {
     // el backend responderia con el nuevo estado del habito y los dias completados, que se actualizarian en la interfaz
     const token = this.authService.getToken()
     if(!token) return;
+
+    this.http.post<any>(`${this.apiUrl}/usuarios/habitoCompletado`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
+      next: (res) =>{
+        this.getHabitos();
+      },
+      error: (err) =>{
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Error al completar el hábito por favor inténtalo de nuevo';
+        this.accionModalMensaje = 'error';
+      }
+    })
   }
 
   accionModal(event: any, id: number | null){
@@ -219,5 +231,30 @@ export class Habitos {
   }
   cerrarModal(){
     this.mostrarModalMensaje = false;
+  }
+
+  filtroFrecuencia(event: Event){
+    const target = event.target as HTMLSelectElement;
+    this.filtroFrecuenciaValor = target.value;
+    this.aplicarFiltros();
+  }
+  
+  filtroEstado(event: Event){
+    const target = event.target as HTMLSelectElement;
+    this.filtroEstadoValor = target.value;
+    this.aplicarFiltros();
+  }
+
+  aplicarFiltros(){
+    this.listaHabitos = this.listaHabitosOriginal.filter(habito => {
+    const cumpleFrecuencia =
+      this.filtroFrecuenciaValor === 'todos' ||
+      habito.frecuencia === this.filtroFrecuenciaValor;
+
+    const cumpleEstado =
+      this.filtroEstadoValor === 'todos' ||
+      habito.estado === this.filtroEstadoValor;
+    return cumpleFrecuencia && cumpleEstado;
+  });
   }
 }
