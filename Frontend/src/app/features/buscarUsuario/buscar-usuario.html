@@ -5,8 +5,25 @@
             <button class="icon-btn" (click)="cerrarModal()">✕</button>
         </div>
         <div class="modal__body">
-            <div class="buscarContainer">
-                <input type="text" placeholder="Buscar usuarios..." (input)="searchUser($event)"><span class="buscar-btn"><img src="./search.svg" alt=""></span>
+            <div class="searchBox">
+                <input
+                    type="text"
+                    placeholder="Buscar usuarios..."
+                    (input)="searchUser()"
+                >
+
+                @if (usuariosEncontrados.length > 0) {
+                    <div class="searchResults">
+                    @for (usuario of usuariosEncontrados; track usuario.id) {
+                        <div class="searchResult" (click)="seleccionarUsuario(usuario)">
+                            <img [src]="usuario.imagenUrl || './defaultImage.jpg'" alt="imagen usuario">
+                            <div class="searchItem" >
+                            <span>@{{ usuario.username }}</span>
+                        </div>
+                        </div>
+                    }
+                    </div>
+                }
             </div>
         </div>
     </div>
