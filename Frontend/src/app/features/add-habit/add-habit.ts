@@ -61,7 +61,6 @@ export class AddHabit {
   habitosPredefinidos: any[] = [];
   crearHabito: boolean = true;
   habito = {
-    userId: 3,
     nombre: '',
     frecuencia: '',
     goal: '',
@@ -75,7 +74,7 @@ export class AddHabit {
   errorTiempo: boolean = false;
   errorTiempoLetras: boolean = false;
   mensajeModal: string = '';
-  accionModal: string = '';
+  accionModalMensaje: string = '';
   mostrarModalMensaje: boolean = false;
   onChange() {
     this.cambiosGuardados = true;
@@ -95,7 +94,7 @@ export class AddHabit {
       error: (err) => {
         this.mostrarModalMensaje = true;
         this.mensajeModal = 'Error al cargar los hábitos predefinidos por favor inténtalo de nuevo';
-        this.accionModal = 'error';
+        this.accionModalMensaje = 'error';
       }
     });
   }
@@ -113,12 +112,14 @@ export class AddHabit {
         next: (res) => {
           this.resetData();
           this.cambiosGuardados = false;
-          this.crearHabito = false;
+          this.mostrarModalMensaje = true;
+          this.mensajeModal = 'Hábito creado correctamente, ¿quieres crear una publicación sobre tu nuevo hábito?';
+          this.accionModalMensaje = 'confirmacion';
         },
         error: (err) => {
           this.mostrarModalMensaje = true;
           this.mensajeModal = 'Error al crear el hábito por favor inténtalo de nuevo';
-          this.accionModal = 'error';
+          this.accionModalMensaje = 'error';
         }
       });
     }
@@ -128,7 +129,6 @@ export class AddHabit {
   resetData() {
     
     this.habito = {
-      userId: 3,
       nombre: '',
       frecuencia: '',
       goal: '',
@@ -168,7 +168,10 @@ export class AddHabit {
     if(isNaN(Number(this.habito.goal)) || this.habito.goal.trim() === '') {
       this.errorGoalLetras = true;
       this.errorGoal = false;
-    } else if(parseInt(this.habito.goal) > 7) {
+    } else if(parseInt(this.habito.goal) > 7 && this.habito.frecuencia === 'semanal') {
+      this.errorGoal = true;
+      this.errorGoalLetras = false;
+    } else if(parseInt(this.habito.goal) > 30 && this.habito.frecuencia === 'mensual') {
       this.errorGoal = true;
       this.errorGoalLetras = false;
     } else {
@@ -198,5 +201,16 @@ export class AddHabit {
   volverASeleccionar() {
     this.resetData();
     this.selectedOption = '';
+  }
+  
+  accionModal(event: any) {
+    if(event.target.innerText === 'Confirmar'){
+
+      this.mostrarModalMensaje = false;
+      this.crearHabito = false;
+    }else{
+      this.cerrarModal();
+      this.router.navigate(['/habitos']);
+    }
   }
 }

@@ -1,5 +1,5 @@
 @if (mostrarModalMensaje) {
-    <app-modal-mensaje (click)="cerrarModal()" [mensaje]="mensajeModal" [accion]="accionModal"/>
+    <app-modal-mensaje (click)="accionModal($event)" [mensaje]="mensajeModal" [accion]="accionModalMensaje"/>
 }@else if(crearHabito) {
 <div class="overlay" (click)="cerrarModal()">
     <div class="modal card" (click)="$event.stopPropagation()">
@@ -57,15 +57,18 @@
                     @if( habito.frecuencia === 'semanal' || habito.frecuencia === 'mensual') {
                         <label for="habit-goal">Numero de veces:</label>
                         <input type="text" id="habit-goal" name="habit-goal" placeholder="4" [(ngModel)]="habito.goal" required>
-                        @if(errorGoal) {
+                        @if(errorGoal && habito.frecuencia === 'semanal') {
                             <div class="error-message">El número de veces no puede ser mayor que 7.</div>
+                        }
+                        @if(errorGoal && habito.frecuencia === 'mensual') {
+                            <div class="error-message">El número de veces no puede ser mayor que 30.</div>
                         }
                         @if(errorGoalLetras) {
                             <div class="error-message">El número de veces debe ser un número válido.</div>
                         }
                     }
     
-                    <label for="habit-time">Tiempo que quieres hacer el habito (minutos):</label>
+                    <label for="habit-time">Tiempo que quieres hacer el habito (10 minutos minimo):</label>
                     <input type="text" id="habit-time" name="habit-time" placeholder="4" [(ngModel)]="habito.tiempo" required>
                     
                     @if(errorTiempo) {
