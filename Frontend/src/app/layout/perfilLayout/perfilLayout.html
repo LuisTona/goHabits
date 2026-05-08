@@ -1,6 +1,7 @@
 <div class="header">
-    <img src="./defaultImage.jpg" alt="Imagen de perfil">
-    <h2>Nombre de Usuario</h2>
+    <img [src]="userData.imagenUrl || './defaultImage.jpg'" alt="Imagen de perfil">
+    <span (click)="mostrarModalImagen()" class="editar-imagen">Editar imagen</span>
+    <h2>{{ userData.username }}</h2>
 </div>
 <nav class="perfil-nav">
     <ul>
@@ -9,3 +10,6 @@
         <li routerLink="/configuracion">Configuración</li>
     </ul>
 </nav>
+@if(modalImagenVisible) {
+    <app-modal-imagen (cerrar)="cerrarModalImagen()"></app-modal-imagen>
+}

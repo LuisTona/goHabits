@@ -38,3 +38,12 @@ li {
 li:hover {
     background-color: var(--surface-3);
 }
+.editar-imagen {
+    margin-top: var(--s-2);
+    font-size: var(--fs-sm);
+    color: var(--primary);
+    cursor: pointer;
+}
+.editar-imagen:hover {
+    text-decoration: underline;
+}
