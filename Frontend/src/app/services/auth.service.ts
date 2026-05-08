@@ -10,7 +10,7 @@ export class AuthService {
 
     constructor(private http: HttpClient) {}
     
-    setToken(token: string): void {
+    setToken(token: string | null): void {
         this.access_token = token;
     }
 
@@ -39,8 +39,12 @@ export class AuthService {
     }
     // Funcion para cerrar sesion y eliminar el access token
     logout(): Observable<any> {
-        return this.http.post(`${this.apiUrl}/logout`, {}, {withCredentials: true})
-        .pipe(tap(() => this.access_token = null));
+        const token = this.getToken();
+        return this.http.post(`${this.apiUrl}/logout`, { headers: { Authorization: `Bearer ${token}` } }, {withCredentials: true})
+        .pipe(tap(() => {
+            this.access_token = null;
+            this.initialized = false;
+        }));
     }
 
     isLoggedIn(): boolean {
@@ -66,5 +70,19 @@ export class AuthService {
     // funcion que comprueba si se ha iniciado (para cancelar comprobaciones innecesarias)
     isInitialized(): boolean {
         return this.initialized;
+    }
+    getUserId(): number | null {
+        const token = this.getToken();
+        if (!token) return null;
+        this.http.get<any>(`http://localhost:8000/usuarios/getId`, {withCredentials: true}).subscribe({
+            next: (response) => {
+                return response.id;
+            },
+            error: (err) => {
+                console.error(err);
+                return null;
+            }
+        });
+        return null;
     }
 }
