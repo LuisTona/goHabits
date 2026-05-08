@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
 import { PerfilLayout } from "../../../layout/perfilLayout/perfilLayout";
 import { FormGroup, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { HttpClient } from "@angular/common/http";
+import { AuthService } from "../../../services/auth.service";
+
 @Component({
   selector: 'app-configuracion',
   standalone: true,
@@ -12,61 +15,80 @@ export class Configuracion {
   form: FormGroup;
   originalData: any = null;
   editingField: string | null = null;
-
+  editingFields = new Set<string>();
+  private readonly apiUrl = "http://localhost:8000";
   
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private http: HttpClient, private authService: AuthService) {
     this.form = this.fb.group({
       nombre: [{value: '', disabled: true}],
       apellido: [{value: '', disabled: true}],
       nacimiento: [{value: '', disabled: true}],
       correo: [{value: '', disabled: true}],
-      contraseña: [{value: '', disabled: true}],
+      oldContraseña: [{value: '', disabled: true}],
+      newContraseña: [{value: '', disabled: true}],
       telefono: [{value: '', disabled: true}],
       direccion: [{value: '', disabled: true}],
     });
   }
-
+  ngOnInit() {
+    this.loadUserData();
+  }
   // Funcion para cargar los datos del usuario
   loadUserData() {
     // Acabar con los datos reales de cada usuario recogidos del backend
-    // this.originalData = structuredClone(user/JSON.parse(etc...));
-    this.originalData = structuredClone('userDataFromBackend');
-    this.form.reset(this.originalData);
-    this.form.disable();
-    this.form.markAsPristine();
-    this.editingField = null;
+    this.http.get<any>(`${this.apiUrl}/usuarios/perfil/me`, { headers: { Authorization: `Bearer ${this.authService.getToken()}` } }).subscribe({
+      next: (res) => {
+        const userData = {
+          nombre: res.nombre ?? res.username ?? '',
+          apellido: res.surname ?? '',
+          nacimiento: res.nacimiento ?? res.fecha_nacimiento ?? '',
+          correo: res.correo ?? res.mail ?? '',
+          oldContraseña: '',
+          newContraseña: '',
+          telefono: res.telefono ?? '',
+          direccion: res.direccion ?? ''
+        };
+
+        this.originalData = structuredClone(userData);
+        this.form.reset(userData);
+        this.form.disable();
+        this.form.markAsPristine();
+        this.editingField = null;
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
   }
   // Funcion que comprueba si un campo se esta editando y retorna true o false en funcion del campo al que hayamos pulsado
   isEditing(field: string): boolean {
-    return this.editingField === field;
+    return this.editingFields.has(field);
   }
 
   // Funcion para cambiar el campo que estamos editando
   toggleEdit(field: string) {
-    if(this.editingField === field){
-      this.cancelFiel(field);
+    const control = this.form.get(field);
+    if(!control) return;
+
+    if(this.editingFields.has(field)){
+      this.cancelField(field);
       return;
     }
     // Si se vuelve a pulsar sobre el mismo campo que estamos editando cancelamos la edicion de ese campo
-    if(this.editingField) this.cancelFiel(this.editingField);
-
-    const control = this.form.get(field);
     control?.enable();
-    this.editingField = field;
+    this.editingFields.add(field);
   }
 
   // Funcion para cancelar la edicion del campo seleccionado
-  cancelFiel(field: string) {
+  cancelField(field: string) {
     const control = this.form.get(field);
-
     if(!control || !this.originalData) return ;
 
     control.setValue(this.originalData[field]);
     control.disable();
-    
-    if(this.editingField === field) this.editingField = null;
+    this.editingFields.delete(field);
 
-    this.form.markAsPristine();
+    if(this.editingFields.size === 0) this.form.markAsPristine();
 
   }
 
@@ -76,7 +98,7 @@ export class Configuracion {
 
     this.form.reset(this.originalData);
     this.form.disable();
-    this.editingField = null;
+    this.editingFields.clear();
     this.form.markAsPristine();
 
   }
@@ -93,18 +115,25 @@ export class Configuracion {
 
     const updatedData = this.form.getRawValue();
     // Cambiamos la informacion original del formulario por la nueva informacion
+    this.sendDataToBackend(updatedData);
+
     this.originalData = structuredClone(updatedData);
-    this.form.markAsPristine();
     this.form.disable();
-    this.editingField = null;
+    this.editingFields.clear();
+    this.form.markAsPristine();
     this.loadUserData();
 
-    this.sendDataToBackend(updatedData);
   }
   // Funcion para enviar la nueva informacion al backend y guardar los cambios realizados
   sendDataToBackend(data: any) {
     // Lógica para enviar los datos al backend
-    
-    console.log('Enviando datos al backend:', data);
+    this.http.put(`${this.apiUrl}/usuarios/perfil/editarPerfil`, data, { headers: { Authorization: `Bearer ${this.authService.getToken()}` } }).subscribe({
+      next: (res) => {
+        console.log('Datos actualizados en el backend:', res);
+      },
+      error: (err) => {
+        console.error('Error al actualizar datos en el backend:', err);
+      }
+    });
   }
 }
