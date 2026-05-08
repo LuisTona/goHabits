@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
-from app.usuarios.schemas import HabitoUsuario, HabitoUsuarioResponse, Publicacion
+from app.usuarios.schemas import HabitoUsuario, HabitoUsuarioResponse, Publicacion, PerfilUsuario
 from app.usuarios.service import (
     eliminar_habito_usuario, eliminar_imagen, habito_completado_usuario, iniciar_habito_usuario,
     obtener_habitos_predefinidos, agregar_habito_usuario,
     crear_publicacion, guardar_imagen,
-    obtener_habitos_usuario_servicio, pausar_habito_usuario
+    obtener_habitos_usuario_servicio, obtener_imagen_usuario, obtener_perfil_usuario_servicio, pausar_habito_usuario,
+    search_usuarios, editar_perfil_usuario_servicio
 )
 
 router = APIRouter(
@@ -17,6 +18,14 @@ router = APIRouter(
 def get_habitos():
     habitos = obtener_habitos_predefinidos()
     return {"habitos_predefinidos": habitos}
+
+@router.get("/getImagenUsuario")
+def get_imagen_usuario(userId: int = Depends(get_current_user)):
+    url_imagen = obtener_imagen_usuario(userId)
+    if url_imagen:
+        return {"imagenUrl": url_imagen}
+    else:
+        raise HTTPException(status_code=404, detail="Imagen de usuario no encontrada")
 
 @router.post("/crearHabito")
 def agregar_habito_usuario_servicio(habito: HabitoUsuario, userId: int = Depends(get_current_user)):
@@ -35,7 +44,7 @@ def crear_publicacion_servicio(imagen: UploadFile = File(...), descripcion: str 
         )
         
         if imagen:
-            publicacion.url = guardar_imagen(imagen) 
+            publicacion.url = guardar_imagen(imagen, userId) 
         
         if not publicacion.url:
             raise HTTPException(status_code=400, detail="Error al guardar la imagen")
@@ -81,3 +90,26 @@ def habito_completado(habito: HabitoUsuarioResponse, userId: int = Depends(get_c
         return {"mensaje": f"Hábito con ID {habito.id} marcado como completado para el usuario {userId}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/search")
+def search(query: str, userId: int = Depends(get_current_user)):
+    search_results = search_usuarios(query)  # Resultados de la búsqueda
+    return search_results
+
+@router.get("/perfil/me")
+def get_user_perfil(userId: int = Depends(get_current_user)):
+    return obtener_perfil_usuario_servicio(userId) 
+
+@router.get("/perfil/{id_usuario}")
+def get_perfil(id_usuario: int | None, userId: int = Depends(get_current_user)):
+    return obtener_perfil_usuario_servicio(id_usuario) 
+
+@router.put("/perfil/editarPerfil")
+def editar_perfil(perfil: PerfilUsuario, userId: int = Depends(get_current_user)):
+    editar_perfil_usuario_servicio(userId, perfil)
+    return {"mensaje": "Perfil actualizado exitosamente"}
+
+@router.get("/getId")
+def get_id(userId: int = Depends(get_current_user)):
+    print(f"ID del usuario autenticado: {userId}")
+    return {"id": userId}

@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -29,3 +30,15 @@ class HabitoUsuarioResponse(BaseModel):
     completado: Optional[bool]
     urlImagen: str
     siguienteNivel: int
+
+class PerfilUsuario(BaseModel):
+    nombre: str
+    apellido: Optional[str] = None
+    nacimiento: Optional[date] = None
+    correo: str
+    oldContraseña: Optional[str] = None
+    newContraseña: Optional[str] = None
+    telefono: Optional[str] = None
+    direccion: Optional[str] = None
+    
+    

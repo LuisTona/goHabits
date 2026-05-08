@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
+import bcrypt
 from fastapi import HTTPException, UploadFile
 from pathlib import Path
 from app.core.conexion import obtener_conexion
@@ -26,6 +27,42 @@ def obtener_habitos_predefinidos():
             habitos.append(habito)
 
         return habitos
+    finally:
+        cursor.close()
+        conexion.close()
+
+def obtener_imagen_usuario(id_usuario: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        consulta = "SELECT url_imagen FROM usuarios WHERE id = %s"
+        cursor.execute(consulta, (id_usuario,))
+        resultado = cursor.fetchone()
+
+        if resultado and resultado[0]:
+            return resultado[0]
+        else:
+            return None
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def obtener_nombre_usuario(id_usuario: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        consulta = "SELECT username FROM usuarios WHERE id = %s"
+        cursor.execute(consulta, (id_usuario,))
+        resultado = cursor.fetchone()
+
+        if resultado and resultado[0]:
+            return resultado[0]
+        else:
+            return None
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
     finally:
         cursor.close()
         conexion.close()
@@ -63,10 +100,12 @@ def crear_publicacion(publicacion, userId: int):
     except Exception as e:
         raise HTTPException(status_code=400, detail="Error al crear la publicación")
     
-def guardar_imagen(imagen: UploadFile):
+def guardar_imagen(imagen: UploadFile, id_usuario: int = None):
     BASE_DIR = Path(__file__).resolve().parents[3]
     UPLOAD_DIR = BASE_DIR / "uploads_private"
     try:
+        userName = obtener_nombre_usuario(id_usuario)
+                  
         with Image.open(imagen.file) as img:
             if img.format.lower() not in ["jpeg", "png", "gif", "bmp", "webp"]:
                 raise HTTPException(status_code=400, detail="Formato de imagen no soportado")
@@ -74,7 +113,7 @@ def guardar_imagen(imagen: UploadFile):
             if imagen.content_type not in ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"]:
                 raise HTTPException(status_code=400, detail="Tipo de archivo no válido")
                         
-        nombre_archivo = f"{uuid.uuid4()}_username.webp"
+        nombre_archivo = f"{uuid.uuid4()}_{userName}.webp"
         ruta_guardado = os.path.join(UPLOAD_DIR, nombre_archivo)
         file = Image.open(imagen.file)
         
@@ -285,3 +324,118 @@ def habito_completado_semanal_usuario(cursor,id: int):
                 raise HTTPException(status_code=400, detail="Frecuencia de hábito no válida")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+def search_usuarios(query: str):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        query =query.strip()
+        consulta = """
+            SELECT id, username 
+            FROM usuarios 
+            WHERE username ILIKE %s
+            ORDER BY 
+                CASE 
+                    WHEN username ILIKE %s THEN 0
+                    WHEN username ILIKE %s THEN 1
+                    ELSE 2
+                END,
+                username
+            """
+        cursor.execute(consulta, (f"{query}%",query, f"%{query}%"))
+        resultados = cursor.fetchall()
+
+        usuarios_encontrados = []
+        for fila in resultados:
+            usuario = {
+                "id": fila[0],
+                "username": fila[1],
+            }
+            usuarios_encontrados.append(usuario)
+
+        return usuarios_encontrados
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:        
+        cursor.close()
+        conexion.close()
+
+def obtener_perfil_usuario_servicio(id_usuario: int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        consulta = "SELECT username, mail, url_imagen, surname, nacimiento,telefono, direccion FROM usuarios WHERE id = %s"
+        cursor.execute(consulta, (id_usuario,))
+        resultado = cursor.fetchone()
+
+        if resultado:
+            perfil_usuario = {
+                "username": resultado[0],
+                "mail": resultado[1],
+                "imagenUrl": resultado[2],
+                "surname": resultado[3],
+                "nacimiento": resultado[4],
+                "telefono": resultado[5],
+                "direccion": resultado[6]
+            }
+            return perfil_usuario
+        else:
+            raise HTTPException(status_code=404, detail="Usuario no encontrado")
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+        
+def editar_perfil_usuario_servicio(id_usuario: int, perfil):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        if perfil.oldContraseña and perfil.newContraseña:
+            
+            consulta_contraseña = "SELECT password FROM usuarios WHERE id = %s"
+            cursor.execute(consulta_contraseña, (id_usuario,))
+            hashed_password = cursor.fetchone()
+
+            
+            if not bcrypt.checkpw(perfil.oldContraseña.encode('utf-8'), hashed_password[0].encode('utf-8')):
+                raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
+            else:
+                new_hashed_password = bcrypt.hashpw(perfil.newContraseña.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+                consulta_actualizar_contraseña = "UPDATE usuarios SET password = %s WHERE id = %s"
+                cursor.execute(consulta_actualizar_contraseña, (new_hashed_password, id_usuario))
+        
+        consulta = "UPDATE usuarios SET mail = %s, surname = %s, nacimiento = %s, telefono = %s, direccion = %s WHERE id = %s"
+        cursor.execute(consulta, (perfil.correo, perfil.apellido, perfil.nacimiento, perfil.telefono, perfil.direccion, id_usuario))
+        conexion.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def editar_imagen_usuario_servicio(id_usuario: int, imagen: UploadFile):
+    try:
+        guardar_imagen(imagen, id_usuario)  # Verificar que la imagen se puede guardar antes de eliminar la anterior
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        
+        ruta_imagen = guardar_imagen(imagen, id_usuario)  # Guardar la nueva imagen y obtener su ruta
+        
+        consulta_obtener_imagen = "SELECT url_imagen FROM usuarios WHERE id = %s"
+        cursor.execute(consulta_obtener_imagen, (id_usuario,))
+        resultado = cursor.fetchone()
+        
+        if resultado and resultado[0]:
+            eliminar_imagen(resultado[0])
+        
+        consulta_actualizar_imagen = "UPDATE usuarios SET url_imagen = %s WHERE id = %s"
+        cursor.execute(consulta_actualizar_imagen, (ruta_imagen, id_usuario))
+        
+        conexion.commit()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
