@@ -102,3 +102,21 @@ def refresh_token(request):
         raise
     except Exception:
         raise HTTPException(status_code=500, detail="Error al refrescar el token")
+    
+def logout_user( userId: int):
+    try:
+        conexion = obtener_conexion()
+        if conexion is None:
+            raise HTTPException(status_code=500, detail="Error de conexión a la base de datos")
+
+        cursor = conexion.cursor()
+        
+        cursor.execute(
+            "DELETE FROM sesiones WHERE id_usuario = %s",
+            (userId,))
+
+        conexion.commit()
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Error al cerrar sesión")

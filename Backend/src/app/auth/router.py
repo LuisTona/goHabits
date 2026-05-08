@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from app.auth.schemas import MessageResponse, TokenResponse, UsuarioLogin, UsuarioRegistro
-from app.auth.service import loginUser, refresh_token, registro_user
+from app.auth.security import get_current_user
+from app.auth.service import loginUser, logout_user, refresh_token, registro_user
 
 router = APIRouter(
     prefix="/auth",
@@ -33,3 +34,8 @@ def registro(body: UsuarioRegistro):
 def refresh(request: Request):
     access_token = refresh_token(request)
     return {"access_token": access_token, "token_type": "bearer"}
+
+@router.post("/logout", response_model=MessageResponse)
+def logout(response: Response, userId: int = Depends(get_current_user)):
+    logout_user(response, userId)
+    return {"message": "Sesión cerrada exitosamente"}
