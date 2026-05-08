@@ -1,0 +1,36 @@
+
+<div class="overlay">
+    <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+            <h2>Nueva imagen de perfil</h2>
+            <button class="icon-btn" (click)="cerrarModal()">✕</button>
+        </div>
+        <div class="modal__nav">
+                @if(steps === 2) {
+                    <div class="back-button btn" (click)="volver()">← Volver</div>
+                }
+        </div>
+        <div class="modal__body">
+            @switch (steps) {
+                @case (1) {
+                    <div class="imagenPublicacion" (click)="crearImagen()">
+                        <img src="./add.svg" alt="añadir imagen" class="iconoAñadirImagen">
+                        <div class="textoPublicacion">Haz clic en la imagen para añadir una imagen a tu publicación</div>
+                    </div>
+            
+                } @case (2) {
+                    <div class="imagenPublicacion">
+                        <img src="{{previewUrl}}" alt="imagen seleccionada" id="imagenPreview" >
+                    </div>
+                    <button class="btn btn-primary" (click)="guardarImagen()" [disabled]="buttonDisabled">
+                        @if(buttonDisabled){
+                            Guardando...
+                        } @else {
+                            Guardar imagen
+                        }
+                    </button>
+                } 
+            }
+        </div>
+    </div>
+</div>
