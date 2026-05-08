@@ -25,7 +25,7 @@
                 <span class="textoMenuLat"> Progreso </span>
             </a>
             <a routerLink="/perfil">
-                <img src="defaultImage.jpg" alt="Perfil">
+                <img [src]="imagenUrl || './defaultImage.jpg'" alt="Perfil" class="imagenPerfil">
                 <span class="textoMenuLat"> Perfil </span>
             </a>
             <a  (click)="cerrarSesion()">
