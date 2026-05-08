@@ -2,14 +2,23 @@ from fastapi import FastAPI, Request
 from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from contextlib import asynccontextmanager
+from app.core.jobcron import start_scheduler, stop_scheduler
 
 from app.usuarios.router import router as usuarios
 from app.auth.router import router as auth_router
+from app.mail.email_router import email_router as email
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 UPLOAD_DIR = BASE_DIR / "uploads_public"
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    start_scheduler()
+    yield
+    stop_scheduler()
+
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,6 +33,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(usuarios)
+app.include_router(email)  
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
