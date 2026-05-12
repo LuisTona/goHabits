@@ -1,11 +1,10 @@
 import { Component, ElementRef, EventEmitter, Output, ViewChild } from '@angular/core';
-import { CdkDrag } from '@angular/cdk/drag-drop';
 import { FormsModule } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 
 @Component({
     selector: "app-modal-imagen",
-    imports: [CdkDrag, FormsModule],
+    imports: [FormsModule],
     templateUrl:"./modal-imagen.html",
     styleUrls: ["./modal-imagen.css"]
 })
@@ -64,7 +63,6 @@ export class ModalImagen {
         const intervalo = setTimeout(() => {
             this.http.put('http://localhost:8000/usuarios/editarImagenUsuario', formData).subscribe({
                 next: (response) => {
-                    console.log('Imagen de perfil actualizada con éxito:', response);
                     
                     this.cerrarModal();
                     

@@ -7,9 +7,6 @@
     justify-content: center;
 }
 .imagenPublicacion {
-    --ox: 50%;
-    --oy: 50%;
-
     width: 100%;
     max-width: 600px;
     aspect-ratio: 1 / 1;
@@ -53,4 +50,9 @@
 }
 .btn:disabled{
     background-color: grey;
+}
+#imagenPreview{
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
 }
