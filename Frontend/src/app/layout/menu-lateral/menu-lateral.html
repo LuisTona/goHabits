@@ -4,27 +4,29 @@
             <img src="./logoNegro.png" alt="GoHabits Logo" class="logoMenuLat">
         </a>
         <nav>
-            <a routerLink="/home">
-                <img src="home.svg" alt="Home">
+            <a routerLink="/home" [class.activo]="isRouteActivate('/home')">
+                <img 
+                [src]="isRouteActivate('/home') ?'./homeFill.svg' :'./home.svg'"
+                 alt="Home">
                 <span class="textoMenuLat"> Inicio </span>
-            </a>
-            <a routerLink="/habitos">
-                <img src="habitos.svg" alt="Habitos">
-                <span class="textoMenuLat"> Habitos </span>
             </a>
             <a (click)="abrirModal('buscar')">
                 <img src="search.svg" alt="Buscar">
                 <span class="textoMenuLat"> Buscar </span>
             </a>
+            <a routerLink="/habitos" [class.activo]="isRouteActivate('/habitos')">
+                <img [src]="isRouteActivate('/habitos') ? './habitosFill.svg' : './habitos.svg' " alt="Habitos">
+                <span class="textoMenuLat"> Habitos </span>
+            </a>
+            <a (click)="abrirModal('notificaciones')">
+                <img src="like.svg" alt="Notificaciones">
+                <span class="textoMenuLat"> Notificaciones </span>
+            </a>
             <a (click)="abrirModal('crear')">
                 <img src="add.svg" alt="addHabit">
                 <span class="textoMenuLat"> Añadir habito </span>
             </a>
-            <a routerLink="/progreso">
-                <img src="trending.svg" alt="Progreso">
-                <span class="textoMenuLat"> Progreso </span>
-            </a>
-            <a routerLink="/perfil">
+            <a routerLink="/perfil" [class.activo]="isRouteActivateStart('/perfil')">
                 <img [src]="imagenUrl || './defaultImage.jpg'" alt="Perfil" class="imagenPerfil">
                 <span class="textoMenuLat"> Perfil </span>
             </a>
@@ -39,5 +41,8 @@
     }
     @if(mostrarModalBuscar) {
       <app-buscar-usuario (cerrar)="cerrarModal('buscar')"/>
+    }
+    @if(mostrarModalNotificaciones){
+        <app-notificaciones (cerrar)="cerrarModal('notificaciones')"/>
     }
 </main>
