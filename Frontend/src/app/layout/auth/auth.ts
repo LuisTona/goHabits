@@ -13,7 +13,7 @@ import { AuthService } from '../../services/auth.service';
 export class Auth {
 
   constructor(private http: HttpClient, private router: Router, private auth: AuthService) {}
-  private readonly apiUrl = "http://localhost:8000";
+  private readonly apiUrl = "http://localhost:8000/auth";
   location: string = 'login';
   
   logUser = {
@@ -26,6 +26,11 @@ export class Auth {
     username: '',
     password: '',
     email: '',
+  }
+  errors: any ={
+    username: '',
+    password: '',
+    email: ''
   }
   confirmPassword: string = '';
   errorMessage: string = '';
@@ -59,6 +64,10 @@ export class Auth {
       this.errorMessage = 'Las contraseñas no coinciden';
       return;
     }
+    if(this.registerUser.username.trim() === '' || this.registerUser.email.trim() === '' ||this.registerUser.password.trim() === '' || this.confirmPassword.trim() === ''){
+      this.errorMessage = 'Los campos no pueden estar vacios';
+      return
+    }
     this.http.post<any>(`${this.apiUrl}/registro`, this.registerUser).subscribe({
       next: (res) => {
         
@@ -68,13 +77,29 @@ export class Auth {
         this.okMessage = 'Registro exitoso. Redirigiendo al login...';
         setTimeout(() => {
           this.location = 'login';
-        }, 1000);
+        }, 2000);
       },
       error: (err) => {
-        this.errorMessage = 'Ha ocurrido un error durante el registro';
-        console.error('Error during registration:', err);
+          this.errors = {
+            username: '',
+            password: '',
+            email: ''
+          };
+            if(err.status === 422){
+              err.error.detail.forEach((e:any) => {
+
+                const campo = e.loc[1];
+                
+                this.errors[campo] =
+                e.msg.replace('Value error, ', '');
+              });
+            }
+            if(err.status === 409){
+              this.errors.username = err.error.detail
+            }else if(err.status === 410){
+              this.errors.email = err.error.detail
+            }
       }
-      
     })
   }
   

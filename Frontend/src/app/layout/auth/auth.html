@@ -22,14 +22,29 @@
                 <div class="inputContent">
                     <input type="text" id="mail" name="mail" placeholder="" [(ngModel)]="registerUser.email" required>
                     <label for="mail">Correo electronico</label>
+                    @if(errors.email){
+                        <span class="error-message">
+                            {{ errors.email }}
+                        </span>
+                    }
                 </div>
                 <div class="inputContent">
                     <input type="text" id="username" name="username" placeholder="" [(ngModel)]="registerUser.username" required>
                     <label for="username">Nombre de usuario:</label>
-                </div>
-                <div class="inputContent">
-                    <input type="password" id="password" name="password" placeholder="" [(ngModel)]="registerUser.password" required>
-                    <label for="password">Contraseñas:</label>
+                        @if(errors.username){
+                            <span class="error-message">
+                                {{ errors.username }}
+                            </span>
+                        }
+                    </div>
+                    <div class="inputContent">
+                        <input type="password" id="password" name="password" placeholder="" [(ngModel)]="registerUser.password" required>
+                        <label for="password">Contraseñas:</label>
+                        @if(errors.password){
+                            <span class="error-message">
+                                {{ errors.password }}
+                            </span>
+                        }
                 </div>
                 <div class="inputContent">
                     <input type="password" id="confirmPassword" name="confirmPassword" placeholder="" [(ngModel)]="confirmPassword" required>
