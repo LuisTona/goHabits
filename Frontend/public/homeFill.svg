@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     height="24px"
+     viewBox="0 -960 960 960"
+     width="24px"
+     fill="#e3e3e3">
+
+    <path d="M200-120v-400l280-210 280 210v400H560v-240H400v240H200Z"/>
+
+</svg>
