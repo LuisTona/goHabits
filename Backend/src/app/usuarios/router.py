@@ -8,7 +8,7 @@ from app.usuarios.service import (
     obtener_habitos_usuario_servicio, obtener_imagen_usuario, obtener_perfil_me_servicio, pausar_habito_usuario,
     search_usuarios, editar_perfil_usuario_servicio, obtener_perfil_usuario_servicio, obtener_notificaciones_usuario,
     aceptar_solicitud_usuario,rechazar_solicitud, usuarios_seguidor_seguidores_servicio, toggle_seguir_usuario_servicio,
-    obtener_publicaciones_habitos
+    obtener_publicaciones_habitos, like_user_service, obtener_imagen_publicacion_servicio
 )
 
 router = APIRouter(
@@ -162,4 +162,12 @@ def seguidoresSeguidos(id:int = None, userId:int = Depends(get_current_user)):
 @router.get("/getPublicaciones")
 def get_publicaciones(limit:int = 10,offset:int=0, userId: int = Depends(get_current_user)):
     return obtener_publicaciones_habitos(userId, limit, offset)
-        
+
+@router.post("/toggleLike/{id_publicacion}")
+def like(id_publicacion:int, idUser: int = Depends(get_current_user)):
+    return like_user_service(id_publicacion, idUser)
+
+@router.get("/getPublicaciones/imagen/{filename}")
+def obtener_imagen_publicacion(filename: str, userId: int = Depends(get_current_user)):
+    print(filename)
+    return obtener_imagen_publicacion_servicio(filename, userId)

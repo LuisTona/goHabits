@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import bcrypt
 from fastapi import HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pathlib import Path
 from app.core.conexion import obtener_conexion
 from PIL import Image
@@ -195,7 +196,7 @@ def guardar_imagen(imagen: UploadFile, id_usuario: int = None, action:str= None)
         
         file.save(ruta_guardado, "WEBP", quality=80)
         if action == "publicacion":
-            return f"/uploads_private/{nombre_archivo}"
+            return nombre_archivo
         elif action == "perfil":
             return f"/uploads/perfiles/{nombre_archivo}"
     except Exception as e:
@@ -589,7 +590,7 @@ def obtener_perfil_usuario_servicio(id_usuario:int, userId:int):
             "username": usuario[1],
             "imagenUrl": usuario[2],
             "privacy": usuario[3],
-            "estadoRealacion": sigue_usuario,
+            "estadoRelacion": estado_relacion,
             "publicaciones": [
                 {
                     "id": p[0],
@@ -664,7 +665,13 @@ def toggle_seguir_usuario_servicio(id_usuario_destino:int, userId:int):
                 WHERE id_usuario = %s
                 AND id_seguidor = %s
             """, (id_usuario_destino, userId))
-
+            
+            cursor.execute("""
+                DELETE FROM notificaciones
+                WHERE id_usuario_destino = %s
+                AND id_usuario_origen = %s
+            """, (id_usuario_destino, userId))
+            
             conn.commit()
 
             return {
@@ -978,6 +985,79 @@ def obtener_publicaciones_habitos(userId:int, limit, offset):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
+
+def like_user_service(id_publicacion:int, idUser:int):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT id FROM me_gusta_publicaciones WHERE id_publicacion = %s AND id_usuario = %s",(id_publicacion, idUser))
+        resultado = cursor.fetchone()
+        if resultado:
+            cursor.execute("DELETE FROM me_gusta_publicaciones WHERE id = %s", (resultado[0],))
+            cursor.execute("UPDATE publicaciones SET me_gusta = GREATEST(me_gusta - 1, 0) WHERE id = %s", (id_publicacion,))
+            liked=False
+        else:
+            cursor.execute("""
+                            INSERT INTO me_gusta_publicaciones(id_publicacion, id_usuario)
+                            VALUES(%s, %s)
+                        """,(id_publicacion, idUser))
+            cursor.execute("UPDATE publicaciones SET me_gusta = me_gusta + 1 WHERE id = %s", (id_publicacion,))
+            liked=True
+            
+        conn.commit()
+        return{"liked": liked}
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
+
+def obtener_imagen_publicacion_servicio(filename:str, userId):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    
+    BASE_DIR = Path(__file__).resolve().parents[3]
+    UPLOAD_DIR = BASE_DIR / "uploads_private"
+    try:
+        cursor.execute("""
+            SELECT P.id_usuario
+            FROM publicaciones P
+            WHERE P.url_imagen = %s
+        """, (filename,))
+
+        publicacion = cursor.fetchone()
+
+        if publicacion is None:
+            raise HTTPException(status_code=404, detail="Imagen no encontrada")
+
+        id_dueño = publicacion[0]
+
+        puede_ver = id_dueño == userId
+
+        if not puede_ver:
+            cursor.execute("""
+                SELECT 1
+                FROM seguidores
+                WHERE id_usuario = %s
+                AND id_seguidor = %s
+            """, (id_dueño, userId))
+
+            puede_ver = cursor.fetchone() is not None
+
+        if not puede_ver:
+            raise HTTPException(status_code=403, detail="No tienes permiso para ver esta imagen")
+
+        ruta = UPLOAD_DIR / filename
+
+        if not ruta.exists():
+            raise HTTPException(status_code=404, detail="Archivo no encontrado")
+
+        return FileResponse(ruta)
+
     finally:
         cursor.close()
         conn.close()
