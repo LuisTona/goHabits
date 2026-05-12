@@ -16,7 +16,7 @@
                     <div class="searchResults">
                     @for (usuario of usuariosEncontrados; track usuario.id) {
                         <div class="searchResult" (click)="seleccionarUsuario(usuario)">
-                            <img [src]="usuario.imagenUrl || './defaultImage.jpg'" alt="imagen usuario">
+                            <img [src]="getImagenUsuario(usuario)" alt="imagen usuario">
                             <div class="searchItem" >
                             <span>@{{ usuario.username }}</span>
                         </div>

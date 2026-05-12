@@ -1,6 +1,12 @@
+.overlay{
+    position: fixed;
+    z-index: 999;
+}
 .modal{
     width: 800px;
     height: 400px;
+    position: relative;
+    z-index: 1000;
 }
 .modal__body{
     display: flex;

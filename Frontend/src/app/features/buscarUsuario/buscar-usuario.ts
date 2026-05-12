@@ -47,10 +47,16 @@ export class BuscarUsuario {
                 }
             );
             
-        }, 500);
+        }, 1000);
         return;
     }
     
+    getImagenUsuario(usuario:any){
+        return usuario.imagenUrl
+        ? `${this.apiUrl}${usuario.imagenUrl}`
+        : './defaultImage.jpg';
+    }
+
     seleccionarUsuario(usuario: any) {
         this.usuariosEncontrados = [];
         this.cerrar.emit();
@@ -58,4 +64,6 @@ export class BuscarUsuario {
             this.router.navigate(['/usuario', usuario.id]);
         }, 200);
     }
+
+    
 }
