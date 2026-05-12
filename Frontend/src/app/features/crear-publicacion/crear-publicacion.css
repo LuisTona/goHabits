@@ -4,7 +4,14 @@
     height: max-content;
 }
 .modal__body{
-    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    max-width: 500px;
+    align-self: center;
+}
+.card{
+    display: flex;
+    flex-direction: column;
 }
 .imagenPublicacion {
     --ox: 50%;

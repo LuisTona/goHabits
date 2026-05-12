@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild } from "@angular/core";
-import { EventEmitter, Output } from "@angular/core";
+import { EventEmitter, Output, Input } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { ModalMensaje } from "../../layout/modal-mensaje/modal-mensaje";
 // Futuro: implementar un zoom en la imagen para que el usuario pueda ajustar mejor el encuadre, 
@@ -19,6 +19,7 @@ export class CrearPublicacion {
 
     constructor(private http: HttpClient) {}
     @Output() cerrar = new EventEmitter<void>();
+    @Input() idHabito: number | null = null;
     @ViewChild('previewImagen') previewImagen?: ElementRef;
     mostrarModal: boolean = false;
     mensajeModal: string = '';
@@ -37,7 +38,6 @@ export class CrearPublicacion {
     private lastPostion = {x: 0, y: 0};
     private extraW: number = 0;
     private extraH: number = 0;
-
     cerrarModal() {
         this.cerrar.emit();
     }
@@ -134,6 +134,13 @@ export class CrearPublicacion {
     }
 
     publicar(){
+        
+        if(this.idHabito === null || this.idHabito === undefined) {
+            console.error('No se puede crear publicación sin hábito asociado');
+            return;
+        };
+        if(!this.descripcion && !this.imegenSeleccionada ) return;
+
         const formData = new FormData();
 
         if(this.imegenSeleccionada) {
@@ -142,6 +149,8 @@ export class CrearPublicacion {
         formData.append('descripcion', this.descripcion);
         formData.append('ox', this.ox.toString());
         formData.append('oy', this.oy.toString());
+        formData.append('idHabito', this.idHabito.toString())
+        formData.append('tipo', 'habito_creado')
 
         this.http.post("http://localhost:8000/usuarios/crearPublicacion", formData)
         .subscribe({
@@ -151,6 +160,7 @@ export class CrearPublicacion {
                 this.mostrarModal = true;
             },
             error: (error) => {
+                console.error(error);
                 this.mensajeModal = "Error al crear la publicación. Por favor, inténtalo de nuevo.";
                 this.accionModal = "error";
                 this.mostrarModal = true;

@@ -8,7 +8,9 @@
                 <button class="icon-btn" (click)="cerrarModal()">✕</button>
             </div>
             <div class="modal__nav">
-                <div class="back-button btn" (click)="volver()">← Volver</div>
+                @if(steps > 1){
+                    <div class="back-button btn" (click)="volver()">← Volver</div>
+                }
             </div>
             <div class="modal__body">
     
