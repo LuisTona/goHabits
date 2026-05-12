@@ -1,0 +1,48 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  width: 90%;
+  max-width: 600px;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal__header {
+  flex-shrink: 0;
+}
+
+.modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.notificacion, .notificacionInfo{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.notificacion{
+  justify-content: space-between;
+}
+.notificacionBtn{
+  display: flex;
+  gap:10px
+}
+.btn{
+  border-radius: 15px;
+  padding: 0 10px;
+  height: 30px;
+}
+.gif{
+    width: 60px;
+    align-self: center;
+}

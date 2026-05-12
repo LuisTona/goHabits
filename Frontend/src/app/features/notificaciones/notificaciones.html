@@ -1,0 +1,35 @@
+<div class="overlay" (click)="cerrarModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+            <h2>Notificaciones</h2>
+            <button class="icon-btn" (click)="cerrarModal()">✕</button>
+        </div>
+        <div class="modal__body" (scroll)="onScroll($event)">
+            @for(notificacion of notificaciones; track notificacion.id){
+                <div class="notificacion">
+                    <div class="notificacionInfo">
+                        <img
+                            [src]="iconoNotificacion(notificacion.tipo)"
+                            [alt]="notificacion.tipo"
+                            class="iconoNotificacion"
+                        >
+                        <span>
+                            {{mensajeNotificacion(notificacion)}}
+                        </span>
+                    </div>
+                    @if(notificacion.tipo === 'solicitud-seguimiento'){
+                        <div class="notificacionBtn">
+                            <button class="btn btn-primary" (click)="accionSolicitud($event)" [id]="notificacion.id">Aceptar</button>
+                            <button class="btn btn-danger" (click)="accionSolicitud($event)" [id]="notificacion.id">Eliminar</button>
+                        </div>
+                    }
+                </div>
+            }
+            @if(cargando && hayMas){
+                <img src="./loading.gif" alt="loading..." class="gif">
+            }@else if(!hayMas){
+                <span>No hay mas notificaciones por cargar</span>
+            }
+        </div>
+    </div>
+</div>
