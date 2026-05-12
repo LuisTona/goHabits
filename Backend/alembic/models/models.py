@@ -100,6 +100,10 @@ class me_gusta_publicaciones(Base):
     id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+    __table_args__=(
+        UniqueConstraint("id_publicacion", "id_usuario", name="uq_like_usuario_publicacion"),
+    )
+    
 class comentarios(Base):
     __tablename__ = 'comentarios'
 
