@@ -9,6 +9,7 @@ import { Configuracion } from './features/usuario/configuracion/configuracion';
 import { authGuard } from './services/auth.guard';
 import { guestGuard } from './services/auth.guest.guard';
 import { PerfilUsuario } from './features/perfil-usuario/perfil-usuario';
+import { PerfilLayout } from './layout/perfilLayout/perfilLayout';
 
 // Rutas de la aplicacion
 export const routes: Routes = [
@@ -23,9 +24,24 @@ export const routes: Routes = [
     children: [
       {path: 'home', component: Home},
       {path: 'habitos', component: Habitos},
-      {path: 'perfil', component: Perfil},
-      {path: 'progreso', component: Progreso},
-      {path: 'configuracion', component: Configuracion},
+      {
+        path: 'perfil',
+         component: PerfilLayout,
+        children:[
+          {
+            path:'',
+            component:Perfil
+          },
+          {
+            path: 'progreso',
+            component: Progreso
+          },
+          {
+            path: 'configuracion',
+            component: Configuracion
+          },
+        ]  
+      },
       {path: 'usuario/:id', component: PerfilUsuario}
     ]
   },
