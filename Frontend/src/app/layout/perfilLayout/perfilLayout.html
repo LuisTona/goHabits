@@ -1,15 +1,31 @@
-<div class="header">
-    <img [src]="userData.imagenUrl || './defaultImage.jpg'" alt="Imagen de perfil">
-    <span (click)="mostrarModalImagen()" class="editar-imagen">Editar imagen</span>
-    <h2>{{ userData.username }}</h2>
+<div class="perfilContainer">
+    <div class="header">
+        <div class="seguidores-seguidos">
+            <span>Seguidores</span>
+            <span>{{usuariosSeguidosSeguidores.seguidores}}</span>
+        </div>
+        <div class="avatar-user">
+            <img [src]="imagenUrl || './defaultImage.jpg'" alt="Imagen de perfil">
+            <span (click)="mostrarModalImagen()" class="editar-imagen">Editar imagen</span>
+            <h2>{{ userData.username }}</h2>
+        </div>
+        <div class="seguidores-seguidos">
+            <span>seguidos</span>
+            <span>{{usuariosSeguidosSeguidores.seguidos}}</span>
+        </div>
+    </div>
+
+    <nav class="perfil-nav">
+        <ul>
+            <li routerLink="/perfil">Publicaciones</li>
+            <li routerLink="/perfil/progreso">Progreso</li>
+            <li routerLink="/perfil/configuracion">Configuración</li>
+        </ul>
+    </nav>
+    <div class="perfilContent">
+        <router-outlet></router-outlet>
+    </div>
 </div>
-<nav class="perfil-nav">
-    <ul>
-        <li routerLink="/perfil">Publicaciones</li>
-        <li routerLink="/progreso">Progreso</li>
-        <li routerLink="/configuracion">Configuración</li>
-    </ul>
-</nav>
 @if(modalImagenVisible) {
     <app-modal-imagen (cerrar)="cerrarModalImagen()"></app-modal-imagen>
 }

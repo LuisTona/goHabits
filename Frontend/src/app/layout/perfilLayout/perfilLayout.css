@@ -1,9 +1,42 @@
-.header {
+.perfilContainer{
     width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.perfilContent{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 500px;
+    max-height: 700px;
+    height: 100vh;
+}
+.header{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-color: var(--bg);
+    gap: 90px;
+}
+.avatar-user {
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+.seguidores-seguidos{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    font-weight: bold;
+    gap: 15px;
 }
 img {
     width: 150px;
@@ -15,7 +48,6 @@ img {
     width: 100%;
     background-color: var(--bg-secondary);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    margin-bottom: var(--s-4);
 }
 ul{
     list-style: none;
