@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, DateTime, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Index
 
 Base = declarative_base()
 
@@ -77,13 +78,19 @@ class publicaciones(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
+    id_usuario_habito = Column(Integer, FK("usuarios_habitos.id", ondelete="SET NULL"), nullable=True)
+
+    tipo = Column(String(30), nullable=False)
     contenido = Column(String(500), nullable=False)
-    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     url_imagen = Column(String(255), nullable=True)
+    
     me_gusta = Column(Integer, nullable=False, default=0)
     comentarios = Column(Integer, nullable=False, default=0)
+    
     ox = Column(Integer, nullable=False, default=0)  # número de las coordenadas ox en % de las publicaciones del usuario
     oy = Column(Integer, nullable=False, default=0)  # numero de las coordenadas oy en % de las publicaciones del usuario
+    
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 class me_gusta_publicaciones(Base):
     __tablename__ = 'me_gusta_publicaciones'
@@ -109,6 +116,9 @@ class seguidores(Base):
     id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
     id_seguidor = Column(Integer, FK("usuarios.id"), nullable=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    __table_args__=(
+        UniqueConstraint("id_usuario", "id_seguidor", name="uq_usuario_seguidor"),
+    )
 
 class grupos(Base):
     __tablename__ = 'grupos'
@@ -187,6 +197,29 @@ class habitos_predefinidos(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     habito = Column(String(100), nullable=False, unique=True)
 
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, Text
+from sqlalchemy.sql import func
+
+class notificacion(Base):
+    __tablename__ = "notificaciones"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    id_usuario_destino = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+    id_usuario_origen = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+
+    tipo = Column(String(30), nullable=False)
+    # follow_request, like, comment
+
+    id_publicacion = Column(Integer, ForeignKey("publicaciones.id"), nullable=True)
+    id_comentario = Column(Integer, ForeignKey("comentarios.id"), nullable=True)
+    id_solicitud_seguimiento = Column(Integer, nullable=True)
+
+    fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        Index("ix_notificaciones_destino_fecha", "id_usuario_destino", "fecha_creacion"),
+    )
 # POSIBLES TABLAS FUTURAS
 # class habitos_recomendados(Base):
 #     __tablename__ = 'habitos_recomendados'
