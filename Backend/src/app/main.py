@@ -40,4 +40,3 @@ app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 @app.get("/auth/refresh/debug")
 def debug_cookies(request: Request):
     print("Cookies recibidas:", request.cookies)
-    # return {"cookies": dict(request.cookies)}

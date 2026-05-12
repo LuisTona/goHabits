@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import secrets, hashlib
 from fastapi import  HTTPException
 import psycopg2
+from psycopg2.errors import UniqueViolation
 import bcrypt
 from app.auth.security import create_access_token
 from app.core.conexion import obtener_conexion
@@ -60,6 +61,17 @@ def registro_user(username: str, password: str, email: str):
             (username, hashed, email)
         )
         conn.commit()
+    except UniqueViolation as e:
+        conn.rollback()
+
+        constraint = e.diag.constraint_name
+        if constraint == "usuarios_username_key":
+            raise HTTPException(status_code=409, detail="El nombre de usuario ya está en uso")
+
+        if constraint == "usuarios_mail_key":
+            raise HTTPException(status_code=410, detail="El correo electrónico ya está en uso")
+
+        raise HTTPException(status_code=408, detail="Usuario o correo ya existente")
     except psycopg2.Error:
         conn.rollback()
         raise HTTPException(status_code=400, detail="No se pudo registrar el usuario")

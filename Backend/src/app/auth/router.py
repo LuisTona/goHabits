@@ -36,6 +36,6 @@ def refresh(request: Request):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/logout", response_model=MessageResponse)
-def logout(response: Response, userId: int = Depends(get_current_user)):
-    logout_user(response, userId)
+def logout( userId: int = Depends(get_current_user)):
+    logout_user(userId)
     return {"message": "Sesión cerrada exitosamente"}
