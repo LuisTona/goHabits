@@ -76,6 +76,8 @@ export class AddHabit {
   mensajeModal: string = '';
   accionModalMensaje: string = '';
   mostrarModalMensaje: boolean = false;
+  idHabitoCreado:number | null = null;
+
   onChange() {
     this.cambiosGuardados = true;
   }
@@ -110,6 +112,7 @@ export class AddHabit {
 
       this.http.post<any>(`${this.apiUrl}/crearHabito`, this.habito, { headers: { Authorization: `Bearer ${token}` } }).subscribe({
         next: (res) => {
+          this.idHabitoCreado = res.idHabito;
           this.resetData();
           this.cambiosGuardados = false;
           this.mostrarModalMensaje = true;
