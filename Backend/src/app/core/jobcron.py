@@ -49,7 +49,6 @@ def revisarHabitosNoCompletados():
             } 
             for row in resultados
         ]
-        print(usuarios)
         if usuarios:
             asyncio.run(enviar_notificaciones(usuarios))
             
@@ -65,8 +64,8 @@ def resetHabitos():
         cursor = conexion.cursor()
         cursor.execute("""
                     UPDATE usuarios_habitos
-                    SET estado = 'pendiente', duracion_restante = duracion_total
-                    WHERE estado = 'completado'
+                    SET estado = 'pendiente', duracion_restante = tiempo
+                    WHERE estado != 'enProgreso'
                     """)
         conexion.commit()
     except Exception as e:
@@ -88,8 +87,8 @@ def start_scheduler():
         scheduler.add_job(
             resetHabitos, 
             "cron",
-            hour=0,
-            minute=0,
+            hour=2,
+            minute=8,
             id="habitos_reseteados_diario",
             replace_existing=True,
         )

@@ -42,7 +42,7 @@ def obtener_imagen_usuario(id_usuario: int):
         if resultado and resultado[0]:
             return resultado[0]
         else:
-            return None
+            return ''
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
@@ -71,26 +71,79 @@ def agregar_habito_usuario(habito, userId: int):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        
-        consulta = "INSERT INTO usuarios_habitos (id_usuario, habito, personalizado, notificaciones, frecuencia, objetivo, tiempo, dias_completados) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
-        cursor.execute(consulta, (userId, habito.nombre, habito.personalizado, habito.notificaciones, habito.frecuencia, habito.goal, habito.tiempo, 0))
+        consulta = """
+        INSERT INTO usuarios_habitos (
+            id_usuario,
+            habito,
+            personalizado,
+            notificaciones,
+            frecuencia,
+            objetivo,
+            tiempo,
+            dias_completados
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        RETURNING id
+        """
+        cursor.execute(
+            consulta,
+            (
+                userId,
+                habito.nombre, 
+                habito.personalizado, 
+                habito.notificaciones, 
+                habito.frecuencia, 
+                habito.goal, 
+                habito.tiempo, 
+                0
+            )
+        )
+        id_habito = cursor.fetchone()[0]
         
         conexion.commit()
-        cursor.close()
-        conexion.close()
         
-        return {"mensaje": "Hábito agregado exitosamente"}
+        return id_habito
     
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
     
 def crear_publicacion(publicacion, userId: int):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
+        validar_usuario_habito(userId, publicacion.idHabito, cursor)
         
-        consulta = "INSERT INTO publicaciones (id_usuario, contenido, url_imagen, me_gusta, comentarios, ox, oy) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-        cursor.execute(consulta, (userId, publicacion.descripcion, publicacion.url, 0, 0, publicacion.ox, publicacion.oy))
+        consulta = """
+                    INSERT INTO publicaciones 
+                    (
+                        id_usuario,
+                        id_usuario_habito,
+                        tipo,
+                        contenido,
+                        url_imagen,
+                        me_gusta,
+                        comentarios,
+                        ox,
+                        oy
+                    ) 
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"""
+        cursor.execute(
+            consulta, 
+            (
+                userId,
+                publicacion.idHabito,
+                publicacion.tipo,
+                publicacion.descripcion,
+                publicacion.url,
+                0,
+                0,
+                publicacion.ox,
+                publicacion.oy
+            )
+        )
         
         conexion.commit()
         cursor.close()
@@ -98,11 +151,31 @@ def crear_publicacion(publicacion, userId: int):
         
         return {"mensaje": "Publicación creada exitosamente"}
     except Exception as e:
+        print(e)
         raise HTTPException(status_code=400, detail="Error al crear la publicación")
+
+def validar_usuario_habito(idUser, idHabito, cursor):
+    cursor.execute("""
+        SELECT id
+        FROM usuarios_habitos
+        WHERE id = %s
+        AND id_usuario = %s
+    """, (idHabito, idUser))
+
+    if cursor.fetchone() is None:
+        raise HTTPException(status_code=403, detail="No puedes publicar sobre este hábito")
+    return
+  
+def guardar_imagen(imagen: UploadFile, id_usuario: int = None, action:str= None):
+    if action == "publicacion":
+        BASE_DIR = Path(__file__).resolve().parents[3]
+        UPLOAD_DIR = BASE_DIR / "uploads_private"
+    elif action == "perfil":
+        BASE_DIR = Path(__file__).resolve().parents[3]
+        UPLOAD_DIR = BASE_DIR / "uploads_public/perfiles"
+    else:
+        raise HTTPException(status_code=400, detail="Acción no válida para guardar la imagen")
     
-def guardar_imagen(imagen: UploadFile, id_usuario: int = None):
-    BASE_DIR = Path(__file__).resolve().parents[3]
-    UPLOAD_DIR = BASE_DIR / "uploads_private"
     try:
         userName = obtener_nombre_usuario(id_usuario)
                   
@@ -121,13 +194,23 @@ def guardar_imagen(imagen: UploadFile, id_usuario: int = None):
             file = file.convert("RGB")
         
         file.save(ruta_guardado, "WEBP", quality=80)
-        return f"/uploads_private/{nombre_archivo}"
+        if action == "publicacion":
+            return f"/uploads_private/{nombre_archivo}"
+        elif action == "perfil":
+            return f"/uploads/perfiles/{nombre_archivo}"
     except Exception as e:
         raise HTTPException(status_code=400, detail="Error al guardar la imagen")
 
-def eliminar_imagen(ruta_imagen: str):
-    BASE_DIR = Path(__file__).resolve().parents[3]
-    UPLOAD_DIR = BASE_DIR / "uploads_private"
+def eliminar_imagen(ruta_imagen: str, action:str=None):
+    if action == "publicacion":
+        BASE_DIR = Path(__file__).resolve().parents[3]
+        UPLOAD_DIR = BASE_DIR / "uploads_private"
+    elif action == "perfil":
+        BASE_DIR = Path(__file__).resolve().parents[3]
+        UPLOAD_DIR = BASE_DIR / "uploads_public/perfiles"
+    else:
+        raise HTTPException(status_code=400, detail="Acción no válida para guardar la imagen")
+    
     ruta_completa = os.path.join(UPLOAD_DIR, os.path.basename(ruta_imagen))
     try:
         if os.path.exists(ruta_completa):
@@ -325,15 +408,16 @@ def habito_completado_semanal_usuario(cursor,id: int):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-def search_usuarios(query: str):
+def search_usuarios(query: str, idUser: int):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
         query =query.strip()
         consulta = """
-            SELECT id, username 
+            SELECT id, username, url_imagen
             FROM usuarios 
             WHERE username ILIKE %s
+            AND id != %s
             ORDER BY 
                 CASE 
                     WHEN username ILIKE %s THEN 0
@@ -342,7 +426,7 @@ def search_usuarios(query: str):
                 END,
                 username
             """
-        cursor.execute(consulta, (f"{query}%",query, f"%{query}%"))
+        cursor.execute(consulta, (f"{query}%",idUser, f"{query}%", f"%{query}%"))
         resultados = cursor.fetchall()
 
         usuarios_encontrados = []
@@ -350,6 +434,7 @@ def search_usuarios(query: str):
             usuario = {
                 "id": fila[0],
                 "username": fila[1],
+                "imagenUrl": fila[2]
             }
             usuarios_encontrados.append(usuario)
 
@@ -360,11 +445,11 @@ def search_usuarios(query: str):
         cursor.close()
         conexion.close()
 
-def obtener_perfil_usuario_servicio(id_usuario: int):
+def obtener_perfil_me_servicio(id_usuario: int):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        consulta = "SELECT username, mail, url_imagen, surname, nacimiento,telefono, direccion FROM usuarios WHERE id = %s"
+        consulta = "SELECT username, mail, url_imagen, surname, nacimiento,telefono, direccion, privacy FROM usuarios WHERE id = %s"
         cursor.execute(consulta, (id_usuario,))
         resultado = cursor.fetchone()
 
@@ -376,7 +461,8 @@ def obtener_perfil_usuario_servicio(id_usuario: int):
                 "surname": resultado[3],
                 "nacimiento": resultado[4],
                 "telefono": resultado[5],
-                "direccion": resultado[6]
+                "direccion": resultado[6],
+                'privacy': resultado[7]
             }
             return perfil_usuario
         else:
@@ -387,7 +473,7 @@ def obtener_perfil_usuario_servicio(id_usuario: int):
     finally:
         cursor.close()
         conexion.close()
-        
+
 def editar_perfil_usuario_servicio(id_usuario: int, perfil):
     try:
         conexion = obtener_conexion()
@@ -406,8 +492,8 @@ def editar_perfil_usuario_servicio(id_usuario: int, perfil):
                 consulta_actualizar_contraseña = "UPDATE usuarios SET password = %s WHERE id = %s"
                 cursor.execute(consulta_actualizar_contraseña, (new_hashed_password, id_usuario))
         
-        consulta = "UPDATE usuarios SET mail = %s, surname = %s, nacimiento = %s, telefono = %s, direccion = %s WHERE id = %s"
-        cursor.execute(consulta, (perfil.correo, perfil.apellido, perfil.nacimiento, perfil.telefono, perfil.direccion, id_usuario))
+        consulta = "UPDATE usuarios SET mail = %s, surname = %s, nacimiento = %s, telefono = %s, direccion = %s, privacy = %s WHERE id = %s"
+        cursor.execute(consulta, (perfil.correo, perfil.apellido, perfil.nacimiento, perfil.telefono, perfil.direccion, perfil.privacidad, id_usuario))
         conexion.commit()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -417,18 +503,20 @@ def editar_perfil_usuario_servicio(id_usuario: int, perfil):
 
 def editar_imagen_usuario_servicio(id_usuario: int, imagen: UploadFile):
     try:
-        guardar_imagen(imagen, id_usuario)  # Verificar que la imagen se puede guardar antes de eliminar la anterior
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        
-        ruta_imagen = guardar_imagen(imagen, id_usuario)  # Guardar la nueva imagen y obtener su ruta
         
         consulta_obtener_imagen = "SELECT url_imagen FROM usuarios WHERE id = %s"
         cursor.execute(consulta_obtener_imagen, (id_usuario,))
         resultado = cursor.fetchone()
         
+        ruta_imagen = guardar_imagen(imagen, id_usuario, 'perfil')  # Guardar la nueva imagen y obtener su ruta
+        if not ruta_imagen:
+            raise HTTPException(status_code=400, detail="Error al guardar la nueva imagen")
+        
+        
         if resultado and resultado[0]:
-            eliminar_imagen(resultado[0])
+            eliminar_imagen(resultado[0], 'perfil')
         
         consulta_actualizar_imagen = "UPDATE usuarios SET url_imagen = %s WHERE id = %s"
         cursor.execute(consulta_actualizar_imagen, (ruta_imagen, id_usuario))
@@ -439,3 +527,457 @@ def editar_imagen_usuario_servicio(id_usuario: int, imagen: UploadFile):
     finally:
         cursor.close()
         conexion.close()
+        
+def obtener_perfil_usuario_servicio(id_usuario:int, userId:int):
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute("""
+            SELECT id, username, url_imagen, privacy
+            FROM usuarios
+            WHERE id = %s
+        """, (id_usuario,))
+
+        usuario = cursor.fetchone()
+
+        if usuario is None:
+            raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+        es_privado = usuario[3]
+
+        sigue_usuario = False
+        estado_relacion = obtener_estado_relacion(cursor, id_usuario, userId)
+        
+        if es_privado and id_usuario != userId:
+            cursor.execute("""
+                SELECT 1
+                FROM seguidores
+                WHERE id_usuario = %s
+                AND id_seguidor = %s
+            """, (id_usuario, userId))
+
+            sigue_usuario = cursor.fetchone() is not None
+
+            if not sigue_usuario:
+                return {
+                    "id": usuario[0],
+                    "username": usuario[1],
+                    "imagenUrl": usuario[2],
+                    "privacy": usuario[3],
+                    "estadoRelacion": estado_relacion,
+                    "publicaciones": []
+                }
+        cursor.execute("""
+            SELECT 
+                id,
+                contenido,
+                me_gusta,
+                comentarios,
+                ox,
+                oy,
+                url_imagen,
+                fecha_creacion
+            FROM publicaciones
+            WHERE id_usuario = %s
+            ORDER BY fecha_creacion DESC
+        """, (id_usuario,))
+
+        publicaciones = cursor.fetchall()
+
+        return {
+            "id": usuario[0],
+            "username": usuario[1],
+            "imagenUrl": usuario[2],
+            "privacy": usuario[3],
+            "estadoRealacion": sigue_usuario,
+            "publicaciones": [
+                {
+                    "id": p[0],
+                    "contenido": p[1],
+                    "meGusta": p[2],
+                    "comentarios": p[3],
+                    "ox": p[4],
+                    "oy": p[5],
+                    "imagenUrl": p[6],
+                    "fechaCreacion": p[7]
+                }
+                for p in publicaciones
+            ]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500,detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def obtener_estado_relacion(cursor, id_usuario_perfil: int, userId: int):
+    if id_usuario_perfil == userId:
+        return "yo"
+
+    # ¿ya lo sigue?
+    cursor.execute("""
+        SELECT 1
+        FROM seguidores
+        WHERE id_usuario = %s
+        AND id_seguidor = %s
+    """, (id_usuario_perfil, userId))
+
+    if cursor.fetchone() is not None:
+        return "siguiendo"
+
+    # ¿tiene solicitud pendiente?
+    cursor.execute("""
+        SELECT 1
+        FROM notificaciones
+        WHERE id_usuario_destino = %s
+        AND id_usuario_origen = %s
+        AND tipo = 'solicitud-seguimiento'
+    """, (id_usuario_perfil, userId))
+
+    if cursor.fetchone() is not None:
+        return "pendiente"
+
+    return "no_sigue"
+
+def toggle_seguir_usuario_servicio(id_usuario_destino:int, userId:int):
+    if(id_usuario_destino == userId):
+        raise HTTPException(status_code=401, detail=str(e))
+    
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    
+    try:
+        es_privado = False
+        cursor.execute("SELECT privacy FROM usuarios WHERE id = %s", (id_usuario_destino,))
+        es_privado = cursor.fetchone()[0]
+                # comprobar si ya lo sigue
+        cursor.execute("""
+            SELECT 1
+            FROM seguidores
+            WHERE id_usuario = %s
+            AND id_seguidor = %s
+        """, (id_usuario_destino, userId))
+        ya_sigue = cursor.fetchone()
+        if ya_sigue:
+            cursor.execute("""
+                DELETE FROM seguidores
+                WHERE id_usuario = %s
+                AND id_seguidor = %s
+            """, (id_usuario_destino, userId))
+
+            conn.commit()
+
+            return {
+                "estadoRelacion": "no_sigue",
+                "mensaje": "Has dejado de seguir al usuario"
+            }
+        
+        # comprobar si solicitud pendiente
+        cursor.execute("""
+            SELECT id
+            FROM notificaciones
+            WHERE id_usuario_destino = %s
+            AND id_usuario_origen = %s
+            AND tipo = 'solicitud-seguimiento'
+        """, (id_usuario_destino, userId))
+
+        solicitud = cursor.fetchone()
+
+        if solicitud is not None:
+            cursor.execute("""
+                DELETE FROM notificaciones
+                WHERE id = %s
+            """, (solicitud[0],))
+
+            conn.commit()
+
+            return {
+                "estadoRelacion": "no_sigue",
+                "mensaje": "Solicitud cancelada"
+            }
+            
+        # si es privado, crear solicitud
+        if es_privado:
+            cursor.execute("""
+                INSERT INTO notificaciones (
+                    id_usuario_destino,
+                    id_usuario_origen,
+                    tipo
+                )
+                VALUES (%s, %s, %s)
+            """, (
+                id_usuario_destino,
+                userId,
+                "solicitud-seguimiento"
+            ))
+
+            conn.commit()
+
+            return {
+                "estadoRelacion": "pendiente",
+                "mensaje": "Solicitud enviada"
+            }
+        seguimiento_creado = seguir_usuario(id_usuario_destino, userId, cursor)
+        
+        if seguimiento_creado:
+            cursor.execute("""
+                INSERT INTO notificaciones (
+                    id_usuario_destino,
+                    id_usuario_origen,
+                    tipo
+                )
+                VALUES (%s, %s, %s)
+            """, (
+                id_usuario_destino,
+                userId,
+                "follow"
+            ))
+
+        conn.commit()
+
+        return {
+            "estadoRelacion": "siguiendo",
+            "mensaje": "Ahora sigues a este usuario"
+        }
+        
+    except HTTPException:
+        conn.rollback()
+        raise
+
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        cursor.close()
+        conn.close()
+
+def obtener_notificaciones_usuario(id:int, limit:int, offset: int):
+    conexion = obtener_conexion()
+    cursor = conexion.cursor()
+    
+    try:
+        consulta_notificaciones = """
+                        SELECT 
+                            N.id,
+                            N.tipo,
+                            N.fecha_creacion,
+                            U.username AS usuario_origen
+                        FROM notificaciones N
+                        JOIN usuarios U
+                            ON U.id = N.id_usuario_origen
+                        WHERE N.id_usuario_destino = %s
+                        ORDER BY N.fecha_creacion DESC
+                        LIMIT %s OFFSET %s
+                       """
+        cursor.execute(consulta_notificaciones, (id, limit, offset,))
+        filas = cursor.fetchall()
+        
+        return {
+            "notificaciones":[
+                {
+                    "id":f[0],
+                    "tipo":f[1],
+                    "fechaCreacion":f[2],
+                    "usuarioOrigen":f[3]
+                }
+                for f in filas
+            ]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conexion.close()
+
+def aceptar_solicitud_usuario(id_user, id_notificacion):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute("""
+            SELECT id_usuario_origen
+            FROM notificaciones 
+            WHERE id = %s
+        """, (id_notificacion,))
+
+        resultado = cursor.fetchone()
+        if resultado is None:
+            raise HTTPException(status_code=404, detail="Notificación no encontrada")
+
+        id_user_seguidor = resultado[0]
+
+        seguimiento_creado = seguir_usuario(id_user, id_user_seguidor, cursor=cursor)
+
+        cursor.execute("""
+                        DELETE FROM notificaciones WHERE id = %s
+                    """, (id_notificacion,))
+        
+        if seguimiento_creado:
+            cursor.execute("""
+                INSERT INTO notificaciones (id_usuario_destino, id_usuario_origen, tipo)
+                VALUES (%s, %s, %s)
+            """, (id_user,id_user_seguidor,'follow'))
+            
+        conn.commit()
+        
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    
+    finally:
+        cursor.close()
+        conn.close()
+
+def rechazar_solicitud(id_notificacion):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+                        DELETE FROM notificaciones WHERE id = %s
+                       """,(id_notificacion,))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500,detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
+
+def seguir_usuario(id_usuario_receptor:int, id_usuario_seguidor:int, cursor=None) -> bool:
+    cerrar_conexion = False
+    
+    if cursor is None:
+        conn = obtener_conexion()
+        cursor = conn.cursor()
+        cerrar_conexion=True
+    else:
+        conn=None
+    
+    try:
+        cursor.execute("""
+            INSERT INTO seguidores (id_usuario, id_seguidor)
+            VALUES (%s, %s)
+            ON CONFLICT (id_usuario, id_seguidor)
+            DO NOTHING
+            RETURNING id
+        """, (id_usuario_receptor, id_usuario_seguidor))
+        
+        resultado = cursor.fetchone()
+        
+        if cerrar_conexion:
+            conn.commit()
+            
+        return resultado is not None
+    
+    except Exception as e:
+        if cerrar_conexion:
+            conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        if cerrar_conexion:
+            cursor.close()
+            conn.close()
+
+def usuarios_seguidor_seguidores_servicio(id:int):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            SELECT
+                (
+                    SELECT COUNT(*)
+                    FROM seguidores
+                    WHERE id_usuario = %s
+                ) AS seguidores,
+
+                (
+                    SELECT COUNT(*)
+                    FROM seguidores
+                    WHERE id_seguidor = %s
+                ) AS seguidos
+        """, (id, id))
+
+        resultado = cursor.fetchone()
+
+        return {
+            "seguidores": resultado[0],
+            "seguidos": resultado[1]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        cursor.close()
+        conn.close()
+def obtener_publicaciones_habitos(userId:int, limit, offset):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    try:
+        consultar_publicaciones = """
+                                   SELECT
+                                        P.id,
+                                        P.id_usuario,
+                                        U.username,
+                                        U.url_imagen AS imagen_usuario,
+                                        UH.habito AS nombre_habito,
+                                        P.contenido,
+                                        P.url_imagen AS imagen_publicacion,
+                                        P.me_gusta,
+                                        P.comentarios,
+                                        P.ox,
+                                        P.oy,
+                                        P.tipo,
+                                        P.fecha_creacion,
+                                        CASE 
+                                            WHEN LP.id_usuario IS NULL THEN false
+                                            ELSE true
+                                        END AS liked_by_me
+                                    FROM publicaciones P
+                                    JOIN usuarios U
+                                        ON U.id = P.id_usuario
+                                    LEFT JOIN usuarios_habitos UH
+                                        ON UH.id = P.id_usuario_habito
+                                    LEFT JOIN me_gusta_publicaciones LP
+                                        ON LP.id_publicacion = P.id
+                                        AND LP.id_usuario = %s
+                                    WHERE 
+                                        P.id_usuario = %s
+                                        OR P.id_usuario IN (
+                                            SELECT S.id_usuario
+                                            FROM seguidores S
+                                            WHERE S.id_seguidor = %s
+                                        )
+                                    ORDER BY P.fecha_creacion DESC
+                                    LIMIT %s OFFSET %s
+                                    """
+        cursor.execute(consultar_publicaciones,(userId, userId, userId, limit, offset))
+        publicaciones = cursor.fetchall()
+
+        return {
+            "publicaciones": [
+                {
+                    "id": f[0],
+                    "idUsuario": f[1],
+                    "username": f[2],
+                    "imagenUsuario": f[3],
+                    "nombreHabito":f[4],
+                    "contenido": f[5],
+                    "imagenPublicacion": f[6],
+                    "meGusta": f[7],
+                    "comentarios": f[8],
+                    "ox": f[9],
+                    "oy": f[10],
+                    "tipo": f[11],
+                    "fechaCreacion": f[12],
+                    "likedByMe": f[13],
+                }
+                for f in publicaciones
+            ],
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
