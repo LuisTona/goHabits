@@ -1,66 +1,46 @@
 <main class="mainContainer">
-    <div class="publicaciones-container">
-        <div class="publicacion">
-            <div class="infoUsuarioPublicacion">
-                <img src="defaultImage.jpg" alt="Imagen Usuario">
-                <div class="nombreFechaUsuarioPublicacion">
-                    <p>"Nombre de Usuario</p>
-                    <p>12/12/2025</p>
-                </div>
+    <div class="publicaciones-container" (scroll)="onScroll($event)">
+        @if(!publicaciones){
+            <div class="textoInicial">
+                <p>AUN NO ESTAS SIGUIENDO A NADIE NI HAS CREADO UN HABITO</p>
+                <p>VE A LA PESTAÑA DE HABITOS PARA COMENZAR A CREAR TUS HABITOS</p>
+                <p>O BUSCA A UN AMIGGO PARA EMPEZAR A SEGUIRLO!!</p>
+                <img src="./logoBlancoPequeño.png" alt="logo Gohabits">
             </div>
-            <div class="nivelInsignia">
-                <img src="lvl1.png" alt="Nivel Insignia">
-                <p>Ha subido de nivel la insignia de viajes</p>
-            </div>
-            <div class="imagenPublicacion">
-                <img src="imagenPrueba.jpg" alt="Imagen Publicacion">
-                <p>Otro viaje mas hecho, os recomiendo viajar hasta aqui!!</p>
-            </div>
-            <div class="interaccionesPublicacion">
-                <div class="like">
-                    <img src="like.svg" class="likeSvg" alt="Like">
-                    <span>124</span>
+        }@else {
+            @for(publicacion of publicaciones; track publicacion.id){
+                <div class="publicacion">
+                    <div class="infoUsuarioPublicacion">
+                        <img [src]="getImagen(publicacion.imagenUsuario)">
+                        <div class="nombreFechaUsuarioPublicacion">
+                            <p>{{publicacion.username}}</p>
+                            <p>{{publicacion.fechaCreacion}}</p>
+                        </div>
+                    </div>
+                    <div class="nivelInsignia">
+                        <img [src]="publicacion.Nivel" alt="nivel habito">
+                        <p>
+                            {{getTipoPublicacion(publicacion.tipo)}}
+                            <span class="strongFont">{{publicacion.nombreHabito}}</span>
+                        </p>
+                    </div>
+                    <div class="imagenPublicacion">
+                        <img [src]="publicacion.imagenBlobUrl" alt="">
+                        <p>{{publicacion.contenido}}</p>
+                    </div>
+                    <div class="interaccionesPublicacion">
+                        <div class="like" (click)="meGusta(publicacion.id)">
+                            <img [src]="publicacion.likedByMe ? './likeFill.svg':'./like.svg'" class="likeSvg" alt="Like">
+                            <span>{{publicacion.meGusta}} </span>
+                        </div>
+                        <div class="comments">
+                            <img src="comments.svg" alt="Comment">
+                            <span>{{publicacion.comentarios}}</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="comments">
-                    <img src="comments.svg" alt="Comment">
-                    <span>30</span>
-                </div>
-                <div class="share">
-                    <img src="share.svg" alt="Share">
-                    <span>15</span>
-                </div>
-            </div>
-        </div>
-        <div class="publicacion">
-            <div class="infoUsuarioPublicacion">
-                <img src="defaultImage.jpg" alt="Imagen Usuario">
-                <div class="nombreFechaUsuarioPublicacion">
-                    <p>"Nombre de Usuario</p>
-                    <p>12/12/2025</p>
-                </div>
-            </div>
-            <div class="nivelInsignia">
-                <img src="lvl1.png" alt="Nivel Insignia">
-                <p>Ha subido de nivel la insignia de viajes</p>
-            </div>
-            <div class="imagenPublicacion">
-                <img src="imagenPrueba.jpg" alt="Imagen Publicacion">
-                <p>Otro viaje mas hecho, os recomiendo viajar hasta aqui!!</p>
-            </div>
-            <div class="interaccionesPublicacion">
-                <div class="like">
-                    <img src="like.svg" class="likeSvg" alt="Like">
-                    <span>124</span>
-                </div>
-                <div class="comments">
-                    <img src="comments.svg" alt="Comment">
-                    <span>30</span>
-                </div>
-                <div class="share">
-                    <img src="share.svg" alt="Share">
-                    <span>15</span>
-                </div>
-            </div>
-        </div>
+            }
+        }
+        
     </div>
 </main>

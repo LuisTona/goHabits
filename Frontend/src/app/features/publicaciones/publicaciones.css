@@ -10,9 +10,9 @@ main.mainContainer{
     flex-direction: column;
     background: var(--bg-container);
     border: 1px solid rgba(255,255,255,.08);
-    border-radius: var(--rm-md);
     padding: var(--s-3);
     gap: var(--s-4);
+    min-height: 100dvh;
 }
 .publicacion{
     display: flex;
@@ -67,14 +67,30 @@ main.mainContainer{
     display: flex;
     width:100%;
     margin-top: 10px;
+    gap: 35px;
 }
-.like, .comments, .share{
+.like, .comments{
     display: flex;
-    align-items: center;
+    justify-content: center;
     cursor: pointer;
     user-select: none;
-    margin-left: 30px;
+    gap: 5px;
 }
 .like:active, .comments:active, .share:active{
     transform: scale(0.95);
+}
+.textoInicial {
+    /* text-align: center; */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 45px;
+    font-weight: bold;
+}
+.textoInicial img{
+    width: 200px;
+}
+.strongFont{
+    font-weight: bold;
 }
