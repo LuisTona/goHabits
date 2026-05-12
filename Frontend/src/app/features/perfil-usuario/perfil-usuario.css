@@ -1,0 +1,69 @@
+.perfilContainer{
+    width: 100%;
+    max-width: 1200px;
+    height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.avatar-container{
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+}
+
+img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+button{
+    height: fit-content;
+    padding: 15px;
+    justify-self: flex-end;
+}
+.info-container{
+    width: 100%;
+    height: 500px;
+    margin-top: 15px;
+    background: var(--bg-container);
+    border: 1px solid rgba(255,255,255,.08);
+    padding: 100px 0;
+    text-align: center;
+}
+.header{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 90px;
+}
+.header-info{
+    width: 100%;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.avatar-user {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.seguidores-seguidos{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    font-weight: bold;
+    gap: 15px;
+}
+img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+}

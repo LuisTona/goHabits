@@ -1,0 +1,73 @@
+<div class="perfilContainer">
+    <div class="header-info">
+        <div class="header">
+            <div class="seguidores-seguidos">
+                <span>Seguidores</span>
+                <span>{{seguidoresSeguidos.seguidores}}</span>
+            </div>
+            <div class='avatar-user'>
+                <img [src]=" imgUrl || './defaultImage.jpg'">
+                <span>{{userData.username}}</span>
+            </div>
+            <div class="seguidores-seguidos">
+                <span>Seguidos</span>
+                <span>{{seguidoresSeguidos.seguidos}}</span>
+            </div>
+        </div>
+        <div class="info-user-seguidores">
+            <button class="btn btn-primary" (click)="seguirUsuario(userData.id)">{{estadoRelacion()}}</button>
+        </div>
+    </div>
+    <div class="info-container">
+        @if(!userData.privacy || userData.estadoRelacion === 'siguiendo'){
+            <app-publicaciones></app-publicaciones>
+        }@else {
+            <p>Este perfil es privado</p>
+        }
+    </div>
+</div>
+<!-- <div class="perfilContainer">
+    <div class="user-container">
+        <div class="avatar-container">
+            <div class="user-seguidores">
+                <span>Seguidores</span>
+                <span>8</span>
+            </div>
+            <div class="img-user">
+                <img src="http://localhost:8000/uploads/perfiles/ae2f535f-cb71-446e-9260-22e1e3255dba_lt.webp" alt="Avatar de lt" class="avatar">
+                <span>lt</span>
+            </div>
+            <div class="user-seguidores">
+                <span>Seguidos</span>
+                <span>10</span>
+            </div>
+        </div>
+    </div>
+    <div class="info-container">
+        <app-publicaciones></app-publicaciones>
+    </div>
+</div> -->
+<!-- <div class="perfilContainer">
+    <div class="user-container">
+        <div class="avatar-container">
+            <div class="user-seguidores">
+                <span>Seguidores</span>
+                <span>8</span>
+            </div>
+            <div class="img-user">
+                <img src="http://localhost:8000/uploads/perfiles/ab7f51f5-9467-45ce-bfc9-ace729dc35ac_lt.webp" alt="Avatar de lt" class="avatar">
+                <span>lt</span>
+            </div>
+            <div class="user-seguidores">
+                <span>Seguidos</span>
+                <span>10</span>
+            </div>
+        </div>
+        <div class="info-user-seguidores">
+            <button class="btn btn-primary">Solicitar</button>
+        </div>
+        <div class="info-container">
+            Solicitale para saber mas sobre el...
+        </div>
+    </div>
+</div> -->
