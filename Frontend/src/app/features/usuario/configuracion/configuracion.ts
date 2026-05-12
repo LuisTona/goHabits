@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { PerfilLayout } from "../../../layout/perfilLayout/perfilLayout";
 import { FormGroup, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { HttpClient } from "@angular/common/http";
 import { AuthService } from "../../../services/auth.service";
@@ -7,7 +6,7 @@ import { AuthService } from "../../../services/auth.service";
 @Component({
   selector: 'app-configuracion',
   standalone: true,
-  imports: [PerfilLayout, ReactiveFormsModule],
+  imports: [ ReactiveFormsModule],
   templateUrl: './configuracion.html',
   styleUrls: ['./configuracion.css', '../../../styles/userStyles.css'],
 })
@@ -16,6 +15,7 @@ export class Configuracion {
   originalData: any = null;
   editingField: string | null = null;
   editingFields = new Set<string>();
+  maxFechaNacimiento: string = '';
   private readonly apiUrl = "http://localhost:8000";
   
   constructor(private fb: FormBuilder, private http: HttpClient, private authService: AuthService) {
@@ -28,10 +28,20 @@ export class Configuracion {
       newContraseña: [{value: '', disabled: true}],
       telefono: [{value: '', disabled: true}],
       direccion: [{value: '', disabled: true}],
+      privacidad:[false]
     });
   }
   ngOnInit() {
+    this.setMaxFechaNacimiento()
     this.loadUserData();
+  }
+
+  setMaxFechaNacimiento(){
+    const hoy = new Date()
+
+    hoy.setFullYear(hoy.getFullYear() - 16)
+
+    this.maxFechaNacimiento = hoy.toISOString().split('T')[0]
   }
   // Funcion para cargar los datos del usuario
   loadUserData() {
@@ -46,12 +56,16 @@ export class Configuracion {
           oldContraseña: '',
           newContraseña: '',
           telefono: res.telefono ?? '',
-          direccion: res.direccion ?? ''
+          direccion: res.direccion ?? '',
+          privacidad: res.privacy ?? false
         };
 
         this.originalData = structuredClone(userData);
+        
         this.form.reset(userData);
         this.form.disable();
+        this.form.get('privacidad')?.enable();
+
         this.form.markAsPristine();
         this.editingField = null;
       },
@@ -98,6 +112,8 @@ export class Configuracion {
 
     this.form.reset(this.originalData);
     this.form.disable();
+    this.form.get('privacidad')?.enable();
+
     this.editingFields.clear();
     this.form.markAsPristine();
 
@@ -105,7 +121,10 @@ export class Configuracion {
 
   // Comprobacion para saber si se ha realizado algun cambio en el formulario y activar el boton de guardado
   hasAnyChanges() {
-    return this.form.dirty;
+    const updatedData = this.form.getRawValue();
+
+    return this.form.dirty ||
+      updatedData.privacidad !== this.originalData?.privacidad;
   }
 
   // Funcion para guardar los cambios realizados en el perfil del usuario
@@ -115,10 +134,13 @@ export class Configuracion {
 
     const updatedData = this.form.getRawValue();
     // Cambiamos la informacion original del formulario por la nueva informacion
+    console.log(updatedData);
     this.sendDataToBackend(updatedData);
 
     this.originalData = structuredClone(updatedData);
     this.form.disable();
+    this.form.get('privacidad')?.enable();
+
     this.editingFields.clear();
     this.form.markAsPristine();
     this.loadUserData();
@@ -129,6 +151,7 @@ export class Configuracion {
     // Lógica para enviar los datos al backend
     this.http.put(`${this.apiUrl}/usuarios/perfil/editarPerfil`, data, { headers: { Authorization: `Bearer ${this.authService.getToken()}` } }).subscribe({
       next: (res) => {
+        window.location.reload()
         console.log('Datos actualizados en el backend:', res);
       },
       error: (err) => {

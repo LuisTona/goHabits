@@ -1,73 +1,74 @@
-<div class="container">
-    <div class="perfil-layout">
-        <perfil-layout></perfil-layout>
+<div class="info">
+    <div class="headerUserInfo">
+        <h2>Datos de usuario</h2>
     </div>
-    
-    <div class="info">
-        <div class="headerUserInfo">
-            <h2>Datos de usuario</h2>
+    <form [formGroup]="form" class="user-info">
+        <div class="inputConfig" [class.editing]="isEditing('nombre')">
+            <label for="nombre" class="inputLabel">Nombre</label>
+            <div class="inputButton">
+                <input type="text" formControlName="nombre">
+                <span (click)="toggleEdit('nombre')">{{isEditing('nombre') ? 'Cancelar' : 'Editar'}}</span>
+            </div>
         </div>
-        <form [formGroup]="form" class="user-info">
-            <div class="inputConfig">
-                <label for="nombre">Nombre</label>
-                <div class="inputButton">
-                    <input type="text" formControlName="nombre">
-                    <span (click)="toggleEdit('nombre')">{{isEditing('nombre') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        <div class="inputConfig" [class.editing]="isEditing('apellido')">
+            <label for="apellido" class="inputLabel">Apellido</label>
+            <div class="inputButton">
+                <input type="text" formControlName="apellido">
+                <span (click)="toggleEdit('apellido')">{{isEditing('apellido') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="apellido">Apellido</label>
-                <div class="inputButton">
-                    <input type="text" formControlName="apellido">
-                    <span (click)="toggleEdit('apellido')">{{isEditing('apellido') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('nacimiento')">
+            <label for="nacimiento" class="inputLabel">Fecha de nacimiento</label>
+            <div class="inputButton">
+                <input type="date" formControlName="nacimiento" [max]="maxFechaNacimiento">
+                <span (click)="toggleEdit('nacimiento')">{{isEditing('nacimiento') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="nacimiento">Fecha de nacimiento</label>
-                <div class="inputButton">
-                    <input type="date" formControlName="nacimiento">
-                    <span (click)="toggleEdit('nacimiento')">{{isEditing('nacimiento') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('correo')">
+            <label for="correo" class="inputLabel">Correo electrónico</label>
+            <div class="inputButton">
+                <input type="text" formControlName="correo">
+                <span (click)="toggleEdit('correo')">{{isEditing('correo') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="correo">Correo electrónico</label>
-                <div class="inputButton">
-                    <input type="text" formControlName="correo">
-                    <span (click)="toggleEdit('correo')">{{isEditing('correo') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('oldContraseña')">
+            <label for="oldContraseña" class="inputLabel">Contraseña actual</label>
+            <div class="inputButton">
+                <input type="password" formControlName="oldContraseña">
+                <span (click)="toggleEdit('oldContraseña')">{{isEditing('oldContraseña') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="oldContraseña">Contraseña actual</label>
-                <div class="inputButton">
-                    <input type="password" formControlName="oldContraseña">
-                    <span (click)="toggleEdit('oldContraseña')">{{isEditing('oldContraseña') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('newContraseña')">
+            <label for="newContraseña" class="inputLabel">Nueva contraseña</label>
+            <div class="inputButton">
+                <input type="password" formControlName="newContraseña">
+                <span (click)="toggleEdit('newContraseña')">{{isEditing('newContraseña') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="newContraseña">Nueva contraseña</label>
-                <div class="inputButton">
-                    <input type="password" formControlName="newContraseña">
-                    <span (click)="toggleEdit('newContraseña')">{{isEditing('newContraseña') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('telefono')">
+            <label for="telefono" class="inputLabel">Teléfono</label>
+            <div class="inputButton">
+                <input type="text" formControlName="telefono">
+                <span (click)="toggleEdit('telefono')">{{isEditing('telefono') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="telefono">Teléfono</label>
-                <div class="inputButton">
-                    <input type="text" formControlName="telefono">
-                    <span (click)="toggleEdit('telefono')">{{isEditing('telefono') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
+        </div>
+        <div class="inputConfig" [class.editing]="isEditing('direccion')">
+            <label for="direccion" class="inputLabel">Dirección</label>
+            <div class="inputButton">
+                <input type="text" formControlName="direccion">
+                <span (click)="toggleEdit('direccion')">{{isEditing('direccion') ? 'Cancelar' : 'Editar'}}</span>
             </div>
-            <div class="inputConfig">
-                <label for="direccion">Dirección</label>
-                <div class="inputButton">
-                    <input type="text" formControlName="direccion">
-                    <span (click)="toggleEdit('direccion')">{{isEditing('direccion') ? 'Cancelar' : 'Editar'}}</span>
-                </div>
-            </div>
-            <div class="opciones">
-                <button class="btn-primary btn" (click)="saveChanges()" [disabled]="!hasAnyChanges()">Guardar Cambios</button>
-                <button class="btn-primary btn" (click)="cancelAll()">Cancelar</button>
-            </div>
-        </form>
-    </div>
+        </div>
+        <div class="inputConfig">
+            <label for="privado" class="inputLabel">Cuenta privada</label>
+            <label class="switch">
+                <input type="checkbox" formControlName="privacidad">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="opciones">
+            <button class="btn-primary btn" (click)="saveChanges()" [disabled]="!hasAnyChanges()">Guardar Cambios</button>
+            <button class="btn-primary btn" (click)="cancelAll()">Cancelar</button>
+        </div>
+    </form>
 </div>
