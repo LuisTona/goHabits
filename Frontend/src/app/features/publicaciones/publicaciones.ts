@@ -3,10 +3,10 @@ import { CommonModule } from '@angular/common';
 import { ModalMensaje } from '../../layout/modal-mensaje/modal-mensaje';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
-
+import { ModalComentarios } from '../../layout/modal-comentario/modal-comentario';
 @Component({
   selector: 'app-publicaciones',
-  imports: [],
+  imports: [ModalComentarios],
   templateUrl: './publicaciones.html',
   styleUrls: ['./publicaciones.css'],
 })
@@ -19,7 +19,9 @@ export class Publicaciones {
   offset = 0;
   cargando = false;
   hayMas=true;
-  publicaciones: any[] = []
+  publicaciones: any[] = [];
+  abrirModalComentarios:boolean = false;
+  publicacionComentar?:number;
   ngOnInit(){
     this.getPublicaciones()
   }
@@ -129,5 +131,22 @@ export class Publicaciones {
     const año = date.getFullYear();
 
     return `${dia}/${mes}/${año}`;
+  }
+  comentar(idPublicacion:number){
+    this.abrirModalComentarios = true;
+    this.publicacionComentar = idPublicacion;
+  }
+  cerrarModal(){
+    this.abrirModalComentarios = false;
+  }
+
+  incrementarComentario(idPublicacion?:number){
+    this.publicaciones = this.publicaciones.map(p =>{
+      if(p.id !== idPublicacion) return p;
+      return{
+        ...p,
+        comentarios: p.comentarios + 1
+      };
+    });
   }
 }

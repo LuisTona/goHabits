@@ -33,7 +33,7 @@
                             <img [src]="publicacion.likedByMe ? './likeFill.svg':'./like.svg'" class="likeSvg" alt="Like">
                             <span>{{publicacion.meGusta}} </span>
                         </div>
-                        <div class="comments">
+                        <div class="comments" (click)="comentar(publicacion.id)">
                             <img src="comments.svg" alt="Comment">
                             <span>{{publicacion.comentarios}}</span>
                         </div>
@@ -41,6 +41,8 @@
                 </div>
             }
         }
-        
     </div>
 </main>
+@if(abrirModalComentarios){
+    <app-modal-comentarios (cerrar)="cerrarModal()" (comentarioPublicado)="incrementarComentario(publicacionComentar)" [idPublicacion]="publicacionComentar"></app-modal-comentarios>
+}

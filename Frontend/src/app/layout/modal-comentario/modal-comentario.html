@@ -1,0 +1,50 @@
+
+<div class="overlay" (click)="cerrarModal()">
+    <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal__header">
+            <h2>Comentarios</h2>
+            <button class="icon-btn" (click)="cerrarModal()">✕</button>
+        </div>
+        <div class="modal__body" >
+            <div class="sectionComentarios"(scroll)="onScroll($event)">
+                @for(comentario of comentarios; track comentario.id){
+                    <div class="comentario">
+                        <div class="contenidoComentario">
+                            <img
+                                [src]="getImagenUsuario(comentario)"
+                                alt="imagenUsuario"
+                                class="avatar-usuario"
+                            >
+                            <div class="textoComentario">
+                                <span class="usernameComentario">
+                                    {{ comentario.username }}
+                                </span>
+                                <span class="contenidoTexto">
+                                    {{ comentario.contenido }}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="fechaComentario">
+                            {{ formatearFecha(comentario.fechaCreacion)}}
+                        </span>
+                    </div>
+                }   
+                @if(cargando && hayMas){
+                    <img src="./loading.gif" alt="loading..." class="gif">
+                }
+            </div>
+           <div class="cajaComentarios">
+                <textarea
+                    #comentarioTextarea
+                    id="comentarioPublicacion"
+                    maxlength="500"
+                    rows="1"
+                    [defaultValue]="''"
+                    (input)="autoResize(comentarioTextarea)"
+                    >
+                </textarea>
+                <button class="btn btn-primary" (click)="publicarComentario()">Publicar</button>
+           </div>
+        </div>
+    </div>
+</div>
