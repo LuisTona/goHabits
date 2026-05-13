@@ -1,2 +1,47 @@
-<div class="infoProgreso">
+<div class="progresoContainer">
+  @for(habito of listaHabitos; track habito.id) {
+    <div class="habitoProgresoCard">
+        <span class="frecuenciaBadge">
+            {{ habito.frecuencia }}
+        </span>
+
+      <div class="habitoInfo">
+        <img [src]="getImagenInsignia(habito.urlImagen)" alt="insignia" class="insignia">
+
+        <div>
+            <h3>{{ habito.nombre }}</h3>
+            <span class="estado" [ngClass]="habito.estado">{{ getEstadoTexto(habito.estado) }}</span>
+            <p class="nivel">Nivel {{ getNivelInsignia(habito.urlImagen) }}</p>
+        </div>
+      </div>
+
+      <div class="barraContainer">
+        <div class="barra">
+          <div class="barraFill" [style.width.%]="getProgreso(habito)"></div>
+        </div>
+
+        <small class="progresoTexto">
+        {{ habito.diasCompletados }} / {{ habito.siguienteNivel ? habito.siguienteNivel : 'Nivel Maximo' }}
+        </small>
+      </div>
+
+        <p class="semanaInfo">
+        Esta semana objetivo: {{ habito.vecesCompletado || 0 }} / {{ habito.frecuencia ==='diario' ? 7 : habito.objetivo }}
+        </p>
+        <div class="barraSemana">
+            <div class="barraSemanaFill"  [class]="getClaseSemana(habito)" [style.width.%]="getProgresoSemana(habito)"></div>
+        </div>
+      <div class="acciones">
+        <button (click)="editarHabito(habito)" class="btn btn-primary">Editar</button>
+        <button (click)="eliminarHabito(habito.id)" class="btn btn-danger">Eliminar</button>
+      </div>
+
+    </div>
+  }
 </div>
+@if(mostrarModalEditar){
+    <app-modal-editar-habito [habito]="habitoEditando" (cerrar)="cerrarModal()" (actualizado)="actualizarHabito($event)"></app-modal-editar-habito>
+}
+@if(mostrarModalMensaje) {
+    <app-modal-mensaje (click)="accionModal($event, eliminarHabitoId)" [mensaje]="mensajeModal" [accion]="accionModalMensaje"/>
+}

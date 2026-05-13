@@ -1,4 +1,179 @@
 :host{
     display: block;
     width: 100%;
+    height: 70vh;
+}
+.progresoContainer {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  padding: 24px;
+}
+
+.habitoProgresoCard {
+    position: relative;
+    background: var(--bg-container);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.habitoProgresoCard:hover{
+  transform: translateY(-3px);
+
+  border-color: rgba(80,130,255,.22);
+
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+.frecuenciaBadge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  padding: 5px 10px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  background: rgba(80,130,255,.12);
+  color: var(--primary);
+}
+
+.habitoInfo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.insignia {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.habitoInfo h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.estado {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: rgba(80,130,255,.12);
+  color: var(--primary);
+}
+
+.estado.pausado {
+  background: rgba(80, 130, 255, .15);
+  color: var(--primary);
+}
+
+.estado.enProgreso {
+  background: rgba(255, 193, 7, .15);
+  color: #ffc107;
+}
+
+.estado.completado {
+  background: rgba(46, 204, 113, .15);
+  color: #2ecc71;
+}
+
+.estado.pendiente {
+  background: rgba(180, 180, 180, .15);
+  color: #aaa;
+}
+
+.barraSemanaFill.bajo{
+  background: #ff6b6b;
+}
+
+.barraSemanaFill.medio{
+  background: #f7b731;
+}
+
+.barraSemanaFill.completado{
+  background: #2ecc71;
+}
+
+.nivel {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.barraContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra, .barraSemana {
+    width: 100%;
+    height: 10px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow:0 0 12px rgba(80,130,255,.45);
+}
+
+.barraFill, .barraSemanaFill {
+  height: 100%;
+  min-width: 1%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width .3s ease;
+}
+
+.progresoTexto {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.semanaInfo {
+  background: rgba(255,255,255,.04);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 15px;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.acciones button {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  margin-top: auto;
+}
+.habitoInfo h3 {
+  padding-right: 80px;
+}
+
+@media (max-width: 600px) {
+  .progresoContainer {
+    padding: 16px 16px 80px 16px;
+    grid-template-columns: 1fr;
+    padding-bottom: 100px;
+    
+  }
+
+  .habitoProgresoCard {
+    padding: 16px;
+  }
 }
