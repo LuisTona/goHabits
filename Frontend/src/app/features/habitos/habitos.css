@@ -54,7 +54,6 @@ select:focus{
     background-color: #e0e0e0;
     border-radius: 10px;
     overflow: hidden;
-    z-index: -1;
 }
 .completeBar{
     display: block;
@@ -106,4 +105,9 @@ select:focus{
 .paused{
     color: rgba(171, 129, 51, 0.701);
     border: solid 1px rgb(171, 129, 51, 0.701);
+}
+@media (max-width: 900px)  {
+    select{
+        width: 50%;
+    }
 }

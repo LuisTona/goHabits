@@ -1,21 +1,22 @@
 .menuLateral{
-    width: 250px;
-    height: 100vh;
+    /* width: 250px;
+    height: 100dvh;
     position: fixed;
     top: 0;
-    left: 0;
+    left: 0; */
     background-color: #2c3e50;
     color: white;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding-top: 20px;
+    z-index: 9;
 }
 .menuLateral nav {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100vh;
+    height: 100dvh;
     margin-top: 15px;
     justify-content: space-around;
     align-items: space-around;
@@ -67,4 +68,131 @@
 }
 .activo .textoMenuLat{
     font-weight: bold;
+}
+@media (max-width: 768px) {
+  .menuLateral {
+    width: 100%;
+    max-width: 100dvw;
+    height: 70px;
+
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+
+    padding: 0;
+
+    flex-direction: row;
+    justify-content: center;
+
+    z-index: 9999;
+    transform: translateZ(0);
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .menuLateral nav {
+    height: 100%;
+    margin-top: 0;
+
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .menuLateral nav a {
+    width: auto;
+    height: 100%;
+
+    padding: 8px 10px;
+
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .menuLateral nav a:last-child {
+    display: none;
+  }
+
+  .textoMenuLat {
+    display: none;
+  }
+
+  .menuLateral nav img {
+    width: 26px;
+  }
+
+  .imagenPerfil {
+    width: 30px !important;
+    height: 30px;
+  }
+
+  .activo {
+    background-color: transparent;
+  }
+
+  .activo img {
+    transform: scale(1.12);
+  }
+}
+@media (max-width: 768px) {
+  .menuLateral {
+    position: fixed;
+    bottom: 0;
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-width: 100dvh;
+    height: 70px;
+    z-index: 9999;
+  }
+}
+@media (min-width: 769px) {
+  .menuLateral {
+    position: sticky;
+    top: 0;
+    width: 250px;
+    height: 100dvh;
+  }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .menuLateral {
+    width: 20;
+    position: fixed;
+    top: 0;
+    bottom: auto;
+    left: 0;
+
+    width: 72px;
+    height: 100dvh;
+
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .menuLateral nav {
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+  }
+
+  .menuLateral nav a {
+    height: auto;
+    width: 100%;
+    padding: 12px 0;
+    justify-content: center;
+  }
+
+  .textoMenuLat,
+  .logo {
+    display: none;
+  }
+
+  .content {
+    padding-left: 72px;
+    padding-bottom: 0;
+  }
 }

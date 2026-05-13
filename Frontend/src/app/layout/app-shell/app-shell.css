@@ -1,11 +1,33 @@
-.app-shell {
+.shell {
   display: grid;
-  grid-template-columns: 260px 1fr;
-  min-height: 100vh;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100dvh;
   background: var(--bg);
 }
+
+.content{
+  min-width: 0;
+}
+
 .content-inner {
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+
+  .shell{
+    display: block;
+  }
+
+  .content{
+    padding-bottom: 80px;
+  }
+
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .shell{
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
 }

@@ -7,9 +7,7 @@
 }
 
 .perfilContent{
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    display: block;
     width: 100%;
     min-height: 500px;
     height: auto;
@@ -76,4 +74,32 @@ li:hover {
 }
 .editar-imagen:hover {
     text-decoration: underline;
+}
+@media (max-width: 768px){
+    .perfilContainer{
+        max-width: none;
+        width: 100%;
+        padding-bottom: 80px;
+    }
+
+    .perfilContent{
+        display: block;
+        width: 100%;
+        overflow: visible;
+    }
+
+    .header{
+        gap: 25px;
+        padding: 16px 0;
+    }
+
+    img{
+        width: 100px;
+        height: 100px;
+    }
+
+    .seguidores-seguidos{
+        font-size: 15px;
+        gap: 8px;
+    }
 }

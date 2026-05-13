@@ -12,7 +12,6 @@ main.mainContainer{
     border: 1px solid rgba(255,255,255,.08);
     padding: var(--s-3);
     gap: var(--s-4);
-    min-height: 100dvh;
 }
 .publicacion{
     display: flex;

@@ -3,7 +3,7 @@
     flex-direction: column;
     align-items: center;
     max-width: 800px;
-    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0 auto;
     background-color: var(--bg-container);
     border-radius: 8px;

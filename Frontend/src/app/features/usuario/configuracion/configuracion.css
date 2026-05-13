@@ -10,6 +10,7 @@
     justify-content: center;
     width:  70%;
     min-width: 350px;
+    padding: 0 0 25px 0;
 }
 .headerUserInfo{
     width: 100%;
