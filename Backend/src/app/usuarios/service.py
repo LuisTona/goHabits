@@ -918,11 +918,26 @@ def usuarios_seguidor_seguidores_servicio(id:int):
     finally:
         cursor.close()
         conn.close()
-def obtener_publicaciones_habitos(userId:int, limit, offset):
+def obtener_publicaciones_habitos(userId:int, limit:int, offset:int, modo:str = "feed", idUsuario:int | None = None):
     conn = obtener_conexion()
     cursor = conn.cursor()
     try:
-        consultar_publicaciones = """
+        if modo == "perfil":
+            id_objetivo = idUsuario if idUsuario is not None else userId
+            where_sql = "P.id_usuario = %s"
+            params_where = [id_objetivo]
+        else:
+            where_sql = """
+                P.id_usuario = %s
+                OR P.id_usuario IN (
+                    SELECT S.id_usuario
+                    FROM seguidores S
+                    WHERE S.id_seguidor = %s
+                )
+            """
+            params_where = [userId, userId]    
+            
+        consultar_publicaciones = f"""
                                    SELECT
                                         P.id,
                                         P.id_usuario,
@@ -949,17 +964,12 @@ def obtener_publicaciones_habitos(userId:int, limit, offset):
                                     LEFT JOIN me_gusta_publicaciones LP
                                         ON LP.id_publicacion = P.id
                                         AND LP.id_usuario = %s
-                                    WHERE 
-                                        P.id_usuario = %s
-                                        OR P.id_usuario IN (
-                                            SELECT S.id_usuario
-                                            FROM seguidores S
-                                            WHERE S.id_seguidor = %s
-                                        )
+                                    WHERE {where_sql}
                                     ORDER BY P.fecha_creacion DESC
                                     LIMIT %s OFFSET %s
                                     """
-        cursor.execute(consultar_publicaciones,(userId, userId, userId, limit, offset))
+        params = [userId] + params_where + [limit, offset]
+        cursor.execute(consultar_publicaciones, tuple(params))
         publicaciones = cursor.fetchall()
 
         return {

@@ -160,8 +160,8 @@ def seguidoresSeguidos(id:int = None, userId:int = Depends(get_current_user)):
         return usuarios_seguidor_seguidores_servicio(id)
     
 @router.get("/getPublicaciones")
-def get_publicaciones(limit:int = 10,offset:int=0, userId: int = Depends(get_current_user)):
-    return obtener_publicaciones_habitos(userId, limit, offset)
+def get_publicaciones(modo:str ="feed", idUsuario:int | None = None, limit:int = 10,offset:int=0, userId: int = Depends(get_current_user)):
+    return obtener_publicaciones_habitos(userId, limit, offset, modo, idUsuario)
 
 @router.post("/toggleLike/{id_publicacion}")
 def like(id_publicacion:int, idUser: int = Depends(get_current_user)):
