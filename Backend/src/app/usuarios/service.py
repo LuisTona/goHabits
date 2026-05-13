@@ -1071,3 +1071,80 @@ def obtener_imagen_publicacion_servicio(filename:str, userId):
     finally:
         cursor.close()
         conn.close()
+def obtener_comentarios_service(idUser:int, idPublicacion:int, limit:int, offset:int):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute("""
+            SELECT
+                C.id,
+                C.id_publicacion,
+                C.contenido,
+                C.fecha_creacion,
+                U.username,
+                U.url_imagen
+            FROM comentarios C
+            JOIN usuarios U
+                ON U.id = C.id_usuario
+            WHERE C.id_publicacion = %s
+            ORDER BY C.fecha_creacion DESC
+            LIMIT %s OFFSET %s
+        """, (idPublicacion, limit, offset))
+
+        comentarios = cursor.fetchall()
+
+        return {
+            "comentarios": [
+                {
+                    "id": c[0],
+                    "idPublicacion": c[1],
+                    "contenido": c[2],
+                    "fechaCreacion": c[3],
+                    "username": c[4],
+                    "imagenUsuario": c[5],
+                }
+                for c in comentarios
+            ],
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        cursor.close()
+        conn.close()
+
+def publicar_comentario_servicio(idPublicacion:int, comentario:str, idUser:int):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT id FROM publicaciones WHERE id = %s", (idPublicacion,))
+        resultado = cursor.fetchone()
+        if not resultado:
+            raise HTTPException(
+                status_code=404,
+                detail='Publicacion no encontrada'
+            )
+        
+        cursor.execute("""
+                        INSERT INTO comentarios (id_publicacion, id_usuario, contenido)
+                        VALUES(%s,%s,%s)
+                       """, (idPublicacion, idUser, comentario))
+        
+        cursor.execute("""
+                        UPDATE publicaciones
+                        SET comentarios = comentarios + 1
+                        WHERE id = %s
+                       """, (idPublicacion,))
+        conn.commit()
+        
+    except HTTPException:
+        conn.rollback()
+        raise
+    
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500,detail=str(e))
+    
+    finally:
+        cursor.close()
+        conn.close()

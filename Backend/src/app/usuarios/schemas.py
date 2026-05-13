@@ -60,3 +60,6 @@ class PerfilUsuario(BaseModel):
     
 class AceptarSolicitudRequest(BaseModel):
     idNotificacion: int
+
+class ComentarioRequest(BaseModel):
+    comentario:str

@@ -1,6 +1,10 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
-from app.usuarios.schemas import HabitoUsuario, HabitoUsuarioResponse, Publicacion, PerfilUsuario, AceptarSolicitudRequest
+from app.usuarios.schemas import (
+    HabitoUsuario, HabitoUsuarioResponse, Publicacion, PerfilUsuario, AceptarSolicitudRequest,
+    ComentarioRequest
+)
+
 from app.usuarios.service import (
     editar_imagen_usuario_servicio, eliminar_habito_usuario, eliminar_imagen, habito_completado_usuario, iniciar_habito_usuario,
     obtener_habitos_predefinidos, agregar_habito_usuario,
@@ -8,7 +12,8 @@ from app.usuarios.service import (
     obtener_habitos_usuario_servicio, obtener_imagen_usuario, obtener_perfil_me_servicio, pausar_habito_usuario,
     search_usuarios, editar_perfil_usuario_servicio, obtener_perfil_usuario_servicio, obtener_notificaciones_usuario,
     aceptar_solicitud_usuario,rechazar_solicitud, usuarios_seguidor_seguidores_servicio, toggle_seguir_usuario_servicio,
-    obtener_publicaciones_habitos, like_user_service, obtener_imagen_publicacion_servicio
+    obtener_publicaciones_habitos, like_user_service, obtener_imagen_publicacion_servicio, obtener_comentarios_service,
+    publicar_comentario_servicio
 )
 
 router = APIRouter(
@@ -169,5 +174,13 @@ def like(id_publicacion:int, idUser: int = Depends(get_current_user)):
 
 @router.get("/getPublicaciones/imagen/{filename}")
 def obtener_imagen_publicacion(filename: str, userId: int = Depends(get_current_user)):
-    print(filename)
     return obtener_imagen_publicacion_servicio(filename, userId)
+
+@router.get("/getComentarios")
+def obtener_comentarios(idPublicacion:int, limit:int = 10, offset:int = 0,  idUser:int = Depends(get_current_user)):
+    return obtener_comentarios_service(idUser, idPublicacion, limit, offset)
+
+@router.post("/publicarComentario/{idPublicacion}")
+def publicar_comentario(idPublicacion:int, data:ComentarioRequest, idUser:int = Depends(get_current_user)):
+    publicar_comentario_servicio(idPublicacion, data.comentario, idUser)
+    return {'mensaje':'Comentario creado con exito'}
