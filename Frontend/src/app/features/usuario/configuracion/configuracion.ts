@@ -16,6 +16,12 @@ export class Configuracion {
   editingField: string | null = null;
   editingFields = new Set<string>();
   maxFechaNacimiento: string = '';
+  errors: any = {
+    nombre: '',
+    newContrasena: '',
+    correo: ''
+  };
+
   private readonly apiUrl = "http://localhost:8000";
   
   constructor(private fb: FormBuilder, private http: HttpClient, private authService: AuthService) {
@@ -25,7 +31,7 @@ export class Configuracion {
       nacimiento: [{value: '', disabled: true}],
       correo: [{value: '', disabled: true}],
       oldContraseña: [{value: '', disabled: true}],
-      newContraseña: [{value: '', disabled: true}],
+      newContrasena: [{value: '', disabled: true}],
       telefono: [{value: '', disabled: true}],
       direccion: [{value: '', disabled: true}],
       privacidad:[false]
@@ -54,7 +60,7 @@ export class Configuracion {
           nacimiento: res.nacimiento ?? res.fecha_nacimiento ?? '',
           correo: res.correo ?? res.mail ?? '',
           oldContraseña: '',
-          newContraseña: '',
+          newContrasena: '',
           telefono: res.telefono ?? '',
           direccion: res.direccion ?? '',
           privacidad: res.privacy ?? false
@@ -154,7 +160,26 @@ export class Configuracion {
         console.log('Datos actualizados en el backend:', res);
       },
       error: (err) => {
-        console.error('Error al actualizar datos en el backend:', err);
+        console.error(err);
+          this.errors = {
+            nombre: '',
+            newContrasena: '',
+            correo: ''
+          };
+            if(err.status === 422){
+              err.error.detail.forEach((e:any) => {
+
+                const campo = e.loc[1];
+                
+                this.errors[campo] =
+                e.msg.replace('Value error, ', '');
+              });
+            }
+            if(err.status === 409){
+              this.errors.username = err.error.detail
+            }else if(err.status === 410){
+              this.errors.email = err.error.detail
+            }
       }
     });
   }

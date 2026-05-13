@@ -10,6 +10,11 @@
                 <span (click)="toggleEdit('nombre')">{{isEditing('nombre') ? 'Cancelar' : 'Editar'}}</span>
             </div>
         </div>
+        @if(errors.nombre){
+            <span class="error-message">
+                {{ errors.nombre }}
+            </span>
+        }
         <div class="inputConfig" [class.editing]="isEditing('apellido')">
             <label for="apellido" class="inputLabel">Apellido</label>
             <div class="inputButton">
@@ -31,6 +36,11 @@
                 <span (click)="toggleEdit('correo')">{{isEditing('correo') ? 'Cancelar' : 'Editar'}}</span>
             </div>
         </div>
+        @if(errors.correo){
+            <span class="error-message">
+                {{ errors.correo }}
+            </span>
+        }
         <div class="inputConfig" [class.editing]="isEditing('oldContraseña')">
             <label for="oldContraseña" class="inputLabel">Contraseña actual</label>
             <div class="inputButton">
@@ -38,13 +48,18 @@
                 <span (click)="toggleEdit('oldContraseña')">{{isEditing('oldContraseña') ? 'Cancelar' : 'Editar'}}</span>
             </div>
         </div>
-        <div class="inputConfig" [class.editing]="isEditing('newContraseña')">
-            <label for="newContraseña" class="inputLabel">Nueva contraseña</label>
+        <div class="inputConfig" [class.editing]="isEditing('newContrasena')">
+            <label for="newContrasena" class="inputLabel">Nueva contraseña</label>
             <div class="inputButton">
-                <input type="password" formControlName="newContraseña">
-                <span (click)="toggleEdit('newContraseña')">{{isEditing('newContraseña') ? 'Cancelar' : 'Editar'}}</span>
+                <input type="password" formControlName="newContrasena">
+                <span (click)="toggleEdit('newContrasena')">{{isEditing('newContrasena') ? 'Cancelar' : 'Editar'}}</span>
             </div>
         </div>
+        @if(errors.newContrasena){
+            <span class="error-message">
+                {{ errors.newContrasena }}
+            </span>
+        }
         <div class="inputConfig" [class.editing]="isEditing('telefono')">
             <label for="telefono" class="inputLabel">Teléfono</label>
             <div class="inputButton">
