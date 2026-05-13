@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModalMensaje } from '../../layout/modal-mensaje/modal-mensaje';
 import { HttpClient } from '@angular/common/http';
@@ -13,6 +13,8 @@ import { AuthService } from '../../services/auth.service';
 export class Publicaciones {
   constructor(private http: HttpClient, private authService: AuthService) {}
   private readonly apiUrl = 'http://localhost:8000';
+  @Input() modo: 'feed' | 'perfil' = 'feed'
+  @Input() idUsuario?:number;
   limit = 10;
   offset = 0;
   cargando = false;
@@ -27,8 +29,14 @@ export class Publicaciones {
     if(!token || this.cargando || !this.hayMas) return;
 
     this.cargando = true;
+    let url = `${this.apiUrl}/usuarios/getPublicaciones?limit=${this.limit}&offset=${this.offset}&modo=${this.modo}`
+
+    if(this.idUsuario){
+      url += `&idUsuario=${this.idUsuario}`
+    }
+
     if(this.hayMas){
-      this.http.get<any>(`${this.apiUrl}/usuarios/getPublicaciones?limit=${this.limit}&offset=${this.offset}`, { headers: { Authorization: `Bearer ${token}` } }).subscribe({
+      this.http.get<any>(url, { headers: { Authorization: `Bearer ${token}` } }).subscribe({
         next: (res) => {
           const nuevas = res.publicaciones ?? [];
           nuevas.forEach((publicacion:any) =>{
@@ -112,5 +120,14 @@ export class Publicaciones {
       },
       error: (err) => console.error(err)
     });
+  }
+  formatearFecha(fecha: string): string {
+    const date = new Date(fecha);
+
+    const dia = String(date.getDate()).padStart(2, '0');
+    const mes = String(date.getMonth() + 1).padStart(2, '0');
+    const año = date.getFullYear();
+
+    return `${dia}/${mes}/${año}`;
   }
 }
