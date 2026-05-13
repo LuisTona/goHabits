@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from app.auth.security import get_current_user
 from app.usuarios.schemas import (
     HabitoUsuario, HabitoUsuarioResponse, Publicacion, PerfilUsuario, AceptarSolicitudRequest,
-    ComentarioRequest
+    ComentarioRequest, EditarHabitoRequest
 )
 
 from app.usuarios.service import (
@@ -13,7 +13,7 @@ from app.usuarios.service import (
     search_usuarios, editar_perfil_usuario_servicio, obtener_perfil_usuario_servicio, obtener_notificaciones_usuario,
     aceptar_solicitud_usuario,rechazar_solicitud, usuarios_seguidor_seguidores_servicio, toggle_seguir_usuario_servicio,
     obtener_publicaciones_habitos, like_user_service, obtener_imagen_publicacion_servicio, obtener_comentarios_service,
-    publicar_comentario_servicio
+    publicar_comentario_servicio, editar_habito_servicio
 )
 
 router = APIRouter(
@@ -78,6 +78,15 @@ def crear_publicacion_servicio(
 def obtener_habitos_usuario(userId: int = Depends(get_current_user)):
     habitos_usuario = obtener_habitos_usuario_servicio(userId)
     return {"habitos_usuario": habitos_usuario}
+
+@router.put("/editarHabito/{id_habito}")
+def editar_habito(
+    id_habito: int,
+    data: EditarHabitoRequest,
+    userId: int = Depends(get_current_user)
+):
+    editar_habito_servicio(id_habito, data, userId)
+    return {"mensaje": "Hábito actualizado"}
 
 @router.post("/iniciarHabito")
 def iniciar_habito(habito: HabitoUsuarioResponse, userId: int = Depends(get_current_user)):

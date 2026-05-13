@@ -8,6 +8,7 @@ from app.core.conexion import obtener_conexion
 from PIL import Image
 import os
 import uuid
+from psycopg2.errors import UniqueViolation
 
 def obtener_habitos_predefinidos():
     conexion = obtener_conexion()
@@ -229,9 +230,9 @@ def obtener_habitos_usuario_servicio(userId: int):
         consulta = """
         SELECT 
             UH.id, UH.habito AS nombre, UH.dias_completados AS diasCompletados, UH.ultima_fecha_completado AS completadoHoy, UH.fecha_creacion,
-            UH.estado, UH.inicio_habito AS horaInicio, UH.tiempo AS duracionHabito, UH.duracion_restante AS duracionRestante, UH.frecuencia,
-            RH.completado,
-            IA.imagen_url AS urlImagen, ISG.num_dias AS siguiente_nivel 
+            UH.estado, UH.inicio_habito AS horaInicio, UH.tiempo AS duracionHabito, UH.duracion_restante AS duracionRestante, UH.frecuencia, 
+            RH.completado, RH.veces_completado AS vecesCompletado, UH.objetivo,
+            IA.imagen_url AS urlImagen, ISG.num_dias AS siguiente_nivel, UH.notificaciones 
         FROM usuarios_habitos UH
         LEFT JOIN registros_habitos RH 
             ON UH.id = RH.id_usuario_habito
@@ -268,8 +269,11 @@ def obtener_habitos_usuario_servicio(userId: int):
                 "duracionRestante": fila[8],
                 "frecuencia": fila[9],
                 "completado": fila[10],
-                "urlImagen": fila[11],
-                "siguienteNivel": fila[12]
+                "vecesCompletado": fila[11],
+                "objetivo": fila[12],
+                "urlImagen": fila[13],
+                "siguienteNivel": fila[14],
+                "notificaciones": fila[15]
             }
             habitos_usuario.append(habito)
             
@@ -479,24 +483,35 @@ def editar_perfil_usuario_servicio(id_usuario: int, perfil):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        if perfil.oldContraseña and perfil.newContraseña:
+        if perfil.oldContraseña and perfil.newContrasena:
             
             consulta_contraseña = "SELECT password FROM usuarios WHERE id = %s"
             cursor.execute(consulta_contraseña, (id_usuario,))
             hashed_password = cursor.fetchone()
-
             
             if not bcrypt.checkpw(perfil.oldContraseña.encode('utf-8'), hashed_password[0].encode('utf-8')):
                 raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
             else:
-                new_hashed_password = bcrypt.hashpw(perfil.newContraseña.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+                new_hashed_password = bcrypt.hashpw(perfil.newContrasena.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
                 consulta_actualizar_contraseña = "UPDATE usuarios SET password = %s WHERE id = %s"
                 cursor.execute(consulta_actualizar_contraseña, (new_hashed_password, id_usuario))
         
-        consulta = "UPDATE usuarios SET mail = %s, surname = %s, nacimiento = %s, telefono = %s, direccion = %s, privacy = %s WHERE id = %s"
-        cursor.execute(consulta, (perfil.correo, perfil.apellido, perfil.nacimiento, perfil.telefono, perfil.direccion, perfil.privacidad, id_usuario))
+        consulta = "UPDATE usuarios SET username = %s, mail = %s, surname = %s, nacimiento = %s, telefono = %s, direccion = %s, privacy = %s WHERE id = %s"
+        cursor.execute(consulta, (perfil.nombre, perfil.correo, perfil.apellido, perfil.nacimiento, perfil.telefono, perfil.direccion, perfil.privacidad, id_usuario))
         conexion.commit()
+    except UniqueViolation as e:
+        conexion.rollback()
+
+        constraint = e.diag.constraint_name
+        if constraint == "usuarios_username_key":
+            raise HTTPException(status_code=409, detail="El nombre de usuario ya está en uso")
+
+        if constraint == "usuarios_mail_key":
+            raise HTTPException(status_code=409, detail="El correo electrónico ya está en uso")
+
+        raise HTTPException(status_code=408, detail="Usuario o correo ya existente")
     except Exception as e:
+        conexion.rollback()
         raise HTTPException(status_code=500, detail=str(e))
     finally:
         cursor.close()
@@ -1005,8 +1020,14 @@ def like_user_service(id_publicacion:int, idUser:int):
     try:
         cursor.execute("SELECT id FROM me_gusta_publicaciones WHERE id_publicacion = %s AND id_usuario = %s",(id_publicacion, idUser))
         resultado = cursor.fetchone()
+        cursor.execute("SELECT id_usuario FROM publicaciones WHERE id = %s", (id_publicacion,))
+        id_usuario_destino = cursor.fetchone()
+        if not id_usuario_destino:
+            raise HTTPException(status_code=404, detail='Usuario no encontrado en las publicaciones')
         if resultado:
+            
             cursor.execute("DELETE FROM me_gusta_publicaciones WHERE id = %s", (resultado[0],))
+            cursor.execute("DELETE FROM notificaciones WHERE id_publicacion = %s AND id_usuario_destino = %s AND id_usuario_origen = %s", (id_publicacion, id_usuario_destino[0], idUser))
             cursor.execute("UPDATE publicaciones SET me_gusta = GREATEST(me_gusta - 1, 0) WHERE id = %s", (id_publicacion,))
             liked=False
         else:
@@ -1015,6 +1036,7 @@ def like_user_service(id_publicacion:int, idUser:int):
                             VALUES(%s, %s)
                         """,(id_publicacion, idUser))
             cursor.execute("UPDATE publicaciones SET me_gusta = me_gusta + 1 WHERE id = %s", (id_publicacion,))
+            cursor.execute("INSERT INTO notificaciones (id_usuario_destino, id_usuario_origen, id_publicacion, tipo) VALUES(%s, %s, %s, %s)", (id_usuario_destino[0], idUser, id_publicacion, 'like'))
             liked=True
             
         conn.commit()
@@ -1124,12 +1146,18 @@ def publicar_comentario_servicio(idPublicacion:int, comentario:str, idUser:int):
                 status_code=404,
                 detail='Publicacion no encontrada'
             )
+        cursor.execute("SELECT id_usuario FROM publicaciones WHERE id = %s", (idPublicacion,))
+        id_usuario_destino = cursor.fetchone()
+        if not id_usuario_destino:
+            raise HTTPException(status_code=404, detail='Usuario no encontrado en las publicaciones')
         
         cursor.execute("""
                         INSERT INTO comentarios (id_publicacion, id_usuario, contenido)
                         VALUES(%s,%s,%s)
+                        RETURNING id
                        """, (idPublicacion, idUser, comentario))
-        
+        id_comentario = cursor.fetchone()
+        cursor.execute("INSERT INTO notificaciones (id_usuario_destino, id_usuario_origen, id_comentario, tipo) VALUES(%s, %s, %s, %s)", (id_usuario_destino[0], idUser, id_comentario[0],'comment'))
         cursor.execute("""
                         UPDATE publicaciones
                         SET comentarios = comentarios + 1
@@ -1145,6 +1173,40 @@ def publicar_comentario_servicio(idPublicacion:int, comentario:str, idUser:int):
         conn.rollback()
         raise HTTPException(status_code=500,detail=str(e))
     
+    finally:
+        cursor.close()
+        conn.close()
+
+def editar_habito_servicio(id_habito: int, data, userId: int):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            UPDATE usuarios_habitos
+            SET frecuencia = %s,
+                objetivo = %s,
+                tiempo = %s,
+                notificaciones = %s,
+                duracion_restante = %s,
+                estado = 'pendiente'
+            WHERE id = %s
+            AND id_usuario = %s
+        """, (data.frecuencia, data.objetivo, data.tiempo, data.notificaciones, data.tiempo, id_habito, userId))
+
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Hábito no encontrado")
+
+        conn.commit()
+
+    except HTTPException:
+        conn.rollback()
+        raise
+
+    except Exception as e:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
     finally:
         cursor.close()
         conn.close()
