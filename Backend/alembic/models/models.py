@@ -110,7 +110,7 @@ class comentarios(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     id_publicacion = Column(Integer, FK("publicaciones.id"), nullable=False)
     id_usuario = Column(Integer, FK("usuarios.id"), nullable=False)
-    contenido = Column(String(300), nullable=False)
+    contenido = Column(String(500), nullable=False)
     fecha_creacion = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 class seguidores(Base):
