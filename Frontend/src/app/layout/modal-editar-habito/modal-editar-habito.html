@@ -1,0 +1,79 @@
+<div class="modalOverlay" (click)="cerrarModal()">
+  <div class="modalEditar card" (click)="$event.stopPropagation()">
+
+    <div class="modalHeader">
+      <div>
+        <h2>Editar hábito</h2>
+        <p>{{ habito?.nombre }}</p>
+      </div>
+
+      <button class="cerrarBtn" (click)="cerrarModal()">✕</button>
+    </div>
+
+    <div class="modalBody">
+
+      <div class="campo">
+        <label>Frecuencia</label>
+
+        <select [(ngModel)]="formData.frecuencia">
+          <option value="diario">Diario</option>
+          <option value="semanal">Semanal</option>
+          <option value="mensual">Mensual</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Objetivo</label>
+
+        <input
+          type="number"
+          min="1"
+          [max]="getMaxObjetivo()"
+          [(ngModel)]="formData.objetivo">
+        @if(errores.objetivo){
+            <span class="error-message">{{ errores.objetivo }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label>Minutos a realizar</label>
+
+        <input
+          type="number"
+          min="10"
+          [(ngModel)]="formData.tiempo">
+        @if(errores.tiempo){
+            <span class="error-message">{{ errores.tiempo }}</span>
+        }
+      </div>
+
+      <div class="campo switchCampo">
+        <div>
+          <label>Notificaciones</label>
+          <span>Recibir recordatorios de este hábito</span>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="formData.notificaciones">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+    </div>
+
+    <div class="modalFooter">
+      <button class="btnCancelar" (click)="cerrarModal()" [disabled]="guardando">
+        Cancelar
+      </button>
+
+      <button class="btnGuardar" (click)="guardarCambios()" [disabled]="guardando">
+        @if(guardando){
+          Guardando...
+        } @else {
+          Guardar cambios
+        }
+      </button>
+    </div>
+
+  </div>
+</div>
