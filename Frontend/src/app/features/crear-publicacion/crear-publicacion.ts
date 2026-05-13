@@ -136,7 +136,6 @@ export class CrearPublicacion {
     }
 
     publicar(){
-        console.log(this.idHabito, this.tipo);
         if(!this.idHabito || !this.tipo) {
             console.error('No se puede crear publicación sin hábito asociado');
             return;

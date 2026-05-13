@@ -134,7 +134,6 @@ export class Configuracion {
 
     const updatedData = this.form.getRawValue();
     // Cambiamos la informacion original del formulario por la nueva informacion
-    console.log(updatedData);
     this.sendDataToBackend(updatedData);
 
     this.originalData = structuredClone(updatedData);
