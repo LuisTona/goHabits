@@ -3,11 +3,12 @@ import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute } from "@angular/router";
 import { Publicaciones } from "../publicaciones/publicaciones";
 import { AuthService } from "../../services/auth.service";
+import { CommonModule } from "@angular/common";
 @Component({
     selector: 'app-perfil-usuario',
     templateUrl: './perfil-usuario.html',
     styleUrls: ['./perfil-usuario.css'],
-    imports: [Publicaciones]
+    imports: [Publicaciones, CommonModule]
 })
 export class PerfilUsuario {
     @Input() usuario: any;
@@ -70,5 +71,11 @@ export class PerfilUsuario {
             console.error(err);
         }
         })
+    }
+    perfilPrivado(user:any){
+        if(user.privacy && user.estadoRelacion !== 'siguiendo'){
+            return 'privado';
+        }
+        return '';
     }
 }
