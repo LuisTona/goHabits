@@ -20,6 +20,8 @@ export class CrearPublicacion {
     constructor(private http: HttpClient) {}
     @Output() cerrar = new EventEmitter<void>();
     @Input() idHabito: number | null = null;
+    @Input() tipo: string | null = null;
+
     @ViewChild('previewImagen') previewImagen?: ElementRef;
     mostrarModal: boolean = false;
     mensajeModal: string = '';
@@ -134,12 +136,12 @@ export class CrearPublicacion {
     }
 
     publicar(){
-        
-        if(this.idHabito === null || this.idHabito === undefined) {
+        console.log(this.idHabito, this.tipo);
+        if(!this.idHabito || !this.tipo) {
             console.error('No se puede crear publicación sin hábito asociado');
             return;
         };
-        if(!this.descripcion && !this.imegenSeleccionada ) return;
+        if(!this.imegenSeleccionada ) return;
 
         const formData = new FormData();
 
@@ -150,7 +152,7 @@ export class CrearPublicacion {
         formData.append('ox', this.ox.toString());
         formData.append('oy', this.oy.toString());
         formData.append('idHabito', this.idHabito.toString())
-        formData.append('tipo', 'habito_creado')
+        formData.append('tipo', `${this.tipo}`)
 
         this.http.post("http://localhost:8000/usuarios/crearPublicacion", formData)
         .subscribe({

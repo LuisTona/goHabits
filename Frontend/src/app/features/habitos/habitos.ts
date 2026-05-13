@@ -3,11 +3,12 @@ import { HttpClient } from "@angular/common/http";
 import { AuthService } from "../../services/auth.service";
 import { CommonModule } from "@angular/common";
 import { ModalMensaje } from "../../layout/modal-mensaje/modal-mensaje";
+import { CrearPublicacion } from "../crear-publicacion/crear-publicacion";
 @Component({
   selector: "app-habitos",
   templateUrl: "./habitos.html",
   styleUrls: ["./habitos.css"],
-  imports: [CommonModule, ModalMensaje]
+  imports: [CommonModule, ModalMensaje, CrearPublicacion]
 })
 export class Habitos {
 
@@ -24,8 +25,9 @@ export class Habitos {
   listaHabitosOriginal: any[] = [];
   filtroFrecuenciaValor = 'todos';
   filtroEstadoValor = 'todos';
-  // hay que mirar como se evaluara si se ha completado esa semana o no, viendo el objetivo semanal y 
-  // comparandolo con en nº de veces que se ha completado esa semana veces_completado
+  crearPublicacion:boolean = false;
+  idHabito:number | null = null
+  accion:string = '';
 
   ngOnInit(){
     this.getHabitos()
@@ -80,6 +82,7 @@ export class Habitos {
   eliminarHabitoButton(habito:any){
     const token = this.authService.getToken()
     if(!token) return;
+    this.accion='eliminar';
     this.eliminarHabitoId = habito.id;
     this.mostrarModalMensaje = true;
     this.mensajeModal = '¿Estás seguro de que quieres eliminar este hábito?';
@@ -118,6 +121,7 @@ export class Habitos {
     if(actual <= 0 && habito.horaInicio){
       habito.estado = 'completado';
       habito.horaInicio = null;
+      this.idHabito = habito.id
       this.habitoCompletado(habito);
       return 0;
     }
@@ -212,6 +216,10 @@ export class Habitos {
 
     this.http.post<any>(`${this.apiUrl}/usuarios/habitoCompletado`, habito, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
+        this.accion = 'completado';
+        this.mostrarModalMensaje = true;
+        this.mensajeModal = 'Enhorabuena has completado un habito, ¿quieres crear una publicacion?';
+        this.accionModalMensaje = 'confirmacion';
         this.getHabitos();
       },
       error: (err) =>{
@@ -222,9 +230,11 @@ export class Habitos {
     })
   }
 
-  accionModal(event: any, id: number | null){
-    if(event.target.innerText === 'Confirmar'){
+  accionModal(event: any, id: number | null, accion:string){
+    if(event.target.innerText === 'Confirmar' && accion ==='eliminar'){
       this.eliminarHabito( id );
+    }else if(event.target.innerText === 'Confirmar' && accion==='completado'){
+        this.crearPublicacion = true;
     }else{
       this.cerrarModal()
     }

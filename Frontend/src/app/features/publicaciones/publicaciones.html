@@ -14,7 +14,7 @@
                         <img [src]="getImagen(publicacion.imagenUsuario)">
                         <div class="nombreFechaUsuarioPublicacion">
                             <p>{{publicacion.username}}</p>
-                            <p>{{publicacion.fechaCreacion}}</p>
+                            <p>{{formatearFecha(publicacion.fechaCreacion)}}</p>
                         </div>
                     </div>
                     <div class="nivelInsignia">

@@ -55,6 +55,9 @@
         }
     </div>
     @if(mostrarModalMensaje) {
-      <app-modal-mensaje (click)="accionModal($event, eliminarHabitoId)" [mensaje]="mensajeModal" [accion]="accionModalMensaje"/>
+      <app-modal-mensaje (click)="accionModal($event, eliminarHabitoId, accion)" [mensaje]="mensajeModal" [accion]="accionModalMensaje"/>
+    }
+    @if(crearPublicacion){
+        <app-crear-publicacion [idHabito]="idHabito", tipo="habito_completado"></app-crear-publicacion>
     }
 </div>

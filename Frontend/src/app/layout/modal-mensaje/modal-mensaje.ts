@@ -1,5 +1,4 @@
 import {Component, EventEmitter, Output, Input} from '@angular/core';
-// import { CommonModule, NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-modal-mensaje',
