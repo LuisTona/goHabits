@@ -100,6 +100,10 @@ export class Publicaciones {
       return './defaultImage.jpg'
     }
   }
+  getImagenNivel(imgUrl?:string):string{
+    
+    return imgUrl? this.apiUrl + imgUrl : this.apiUrl + '/uploads/insignias/lvl6.png';
+  }
   getTipoPublicacion(tipo:string): string{
     if(tipo === 'habito_creado'){
       return 'Ha creado un nuevo habito: '

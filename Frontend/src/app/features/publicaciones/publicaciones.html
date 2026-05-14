@@ -1,6 +1,6 @@
 <main class="mainContainer">
     <div class="publicaciones-container" (scroll)="onScroll($event)">
-        @if(!publicaciones){
+        @if(publicaciones.length === 0){
             <div class="textoInicial">
                 <p>AUN NO ESTAS SIGUIENDO A NADIE NI HAS CREADO UN HABITO</p>
                 <p>VE A LA PESTAÑA DE HABITOS PARA COMENZAR A CREAR TUS HABITOS</p>
@@ -18,7 +18,7 @@
                         </div>
                     </div>
                     <div class="nivelInsignia">
-                        <img [src]="publicacion.Nivel" alt="nivel habito">
+                        <img [src]="getImagenNivel(publicacion.imagenNivel)" alt="nivel habito">
                         <p>
                             {{getTipoPublicacion(publicacion.tipo)}}
                             <span class="strongFont">{{publicacion.nombreHabito}}</span>

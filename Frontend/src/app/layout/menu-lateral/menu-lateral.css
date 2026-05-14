@@ -1,9 +1,4 @@
 .menuLateral{
-    /* width: 250px;
-    height: 100dvh;
-    position: fixed;
-    top: 0;
-    left: 0; */
     background-color: #2c3e50;
     color: white;
     display: flex;
@@ -154,13 +149,15 @@
   .menuLateral {
     position: sticky;
     top: 0;
+
     width: 250px;
     height: 100dvh;
+
+    align-self: start;
   }
 }
 @media (max-width: 900px) and (orientation: landscape) {
   .menuLateral {
-    width: 20;
     position: fixed;
     top: 0;
     bottom: auto;

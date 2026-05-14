@@ -236,10 +236,13 @@ export class Habitos {
     }else if(event.target.innerText === 'Confirmar' && accion==='completado'){
         this.crearPublicacion = true;
     }else{
+      console.log('aaaa');
       this.cerrarModal()
     }
+    console.log('aaaa');
   }
   cerrarModal(){
+    console.log('aaaa');
     this.mostrarModalMensaje = false;
   }
 

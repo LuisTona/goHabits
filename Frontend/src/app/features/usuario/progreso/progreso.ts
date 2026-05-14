@@ -114,7 +114,6 @@ export class Progreso {
     const token = this.auth.getToken()
     if(!token) return;
     
-    console.log(id)
     this.http.delete<any>(`${this.apiUrl}/usuarios/eliminarHabito?id=${id}`, {headers: { Authorization: `Bearer ${token}` }}).subscribe({
       next: (res) =>{
         this.getHabitos();

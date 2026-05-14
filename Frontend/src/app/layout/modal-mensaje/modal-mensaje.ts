@@ -12,6 +12,7 @@ export class ModalMensaje {
     @Input() accion: string = '';
     
     cerrarModal() {
+        window.location.reload()
         this.cerrar.emit();
     }
 }
