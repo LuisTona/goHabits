@@ -249,7 +249,7 @@ def obtener_habitos_usuario_servicio(userId: int):
                 FROM insignias i2
                 WHERE i2.num_dias > UH.dias_completados
             )
-        WHERE UH.id_usuario = %s 
+        WHERE UH.id_usuario = %s AND UH.estado != 'delete'
         """
         cursor.execute(consulta, (semana_actual,userId))
         resultados = None
@@ -318,9 +318,10 @@ def eliminar_habito_usuario(id: int, userId: int):
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        consulta = "DELETE FROM registros_habitos WHERE id_usuario_habito = %s"
-        cursor.execute(consulta, (id,))
-        consulta = "DELETE FROM usuarios_habitos WHERE id = %s AND id_usuario = %s"
+        # consulta = "DELETE FROM registros_habitos WHERE id_usuario_habito = %s"
+        # cursor.execute(consulta, (id,))
+        consulta = "UPDATE usuarios_habitos SET estado = 'delete' WHERE id= %s AND id_usuario = %s" 
+        # "DELETE FROM usuarios_habitos WHERE id = %s AND id_usuario = %s"
         cursor.execute(consulta, (id, userId))
         
         conexion.commit()
@@ -959,6 +960,7 @@ def obtener_publicaciones_habitos(userId:int, limit:int, offset:int, modo:str = 
                                         U.username,
                                         U.url_imagen AS imagen_usuario,
                                         UH.habito AS nombre_habito,
+                                        IA.imagen_url AS imagen_nivel,
                                         P.contenido,
                                         P.url_imagen AS imagen_publicacion,
                                         P.me_gusta,
@@ -976,6 +978,12 @@ def obtener_publicaciones_habitos(userId:int, limit:int, offset:int, modo:str = 
                                         ON U.id = P.id_usuario
                                     LEFT JOIN usuarios_habitos UH
                                         ON UH.id = P.id_usuario_habito
+                                    LEFT JOIN insignias IA
+                                        ON IA.num_dias = (
+                                            SELECT MAX(i1.num_dias)
+                                            FROM insignias i1
+                                            WHERE i1.num_dias <= UH.dias_completados
+                                        )
                                     LEFT JOIN me_gusta_publicaciones LP
                                         ON LP.id_publicacion = P.id
                                         AND LP.id_usuario = %s
@@ -994,16 +1002,17 @@ def obtener_publicaciones_habitos(userId:int, limit:int, offset:int, modo:str = 
                     "idUsuario": f[1],
                     "username": f[2],
                     "imagenUsuario": f[3],
-                    "nombreHabito":f[4],
-                    "contenido": f[5],
-                    "imagenPublicacion": f[6],
-                    "meGusta": f[7],
-                    "comentarios": f[8],
-                    "ox": f[9],
-                    "oy": f[10],
-                    "tipo": f[11],
-                    "fechaCreacion": f[12],
-                    "likedByMe": f[13],
+                    "nombreHabito": f[4],
+                    "imagenNivel": f[5],
+                    "contenido": f[6],
+                    "imagenPublicacion": f[7],
+                    "meGusta": f[8],
+                    "comentarios": f[9],
+                    "ox": f[10],
+                    "oy": f[11],
+                    "tipo": f[12],
+                    "fechaCreacion": f[13],
+                    "likedByMe": f[14],
                 }
                 for f in publicaciones
             ],

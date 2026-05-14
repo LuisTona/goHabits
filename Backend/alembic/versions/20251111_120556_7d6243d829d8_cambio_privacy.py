@@ -25,8 +25,11 @@ def upgrade() -> None:
         ALTER TABLE usuarios
         ALTER COLUMN privacy
         TYPE BOOLEAN
-        DEFAULT False
+
         USING privacy::boolean;
+        ALTER TABLE usuarios
+        ALTER COLUMN privacy
+        SET DEFAULT FALSE;
     """)
     # ### end Alembic commands ###
 

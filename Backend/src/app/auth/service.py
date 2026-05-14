@@ -72,9 +72,12 @@ def registro_user(username: str, password: str, email: str):
             raise HTTPException(status_code=410, detail="El correo electrónico ya está en uso")
 
         raise HTTPException(status_code=408, detail="Usuario o correo ya existente")
-    except psycopg2.Error:
+    except psycopg2.Error as e:
         conn.rollback()
-        raise HTTPException(status_code=400, detail="No se pudo registrar el usuario")
+        print("ERROR REGISTRO:", e)
+        print("PGCODE:", e.pgcode)
+        print("CONSTRAINT:", e.diag.constraint_name)
+        raise HTTPException(status_code=400, detail=str(e))
     finally:
         cursor.close()
         conn.close()
